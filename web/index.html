@@ -410,7 +410,7 @@ const pad = (n) => String(n).padStart(2,'0');
 function fmtTime(ts){ const d = new Date(ts); let hh = d.getHours(); const ap = hh < 12 ? L().am : L().pm; hh = hh % 12 || 12; return hh + ':' + pad(d.getMinutes()) + ' ' + ap; }
 function fmtDate(ts){ try { return new Date(ts).toLocaleDateString(L().locale,{day:'numeric',month:'long',year:'numeric'}); } catch(e){ return new Date(ts).toDateString(); } }
 let toastT;
-function toast(msg){ const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
+function toast(msg, ms){ const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ms || 2600); }
 const CAT_KEYS = Object.keys(T.en.cats);
 const catLabel = (k) => L().cats[k] || L().cats.other;
 const sevLabel = (k) => L().sev[k] || L().sev.low;
@@ -481,10 +481,12 @@ function cloudSample(){
     const r = await fetch(CFG.supabaseUrl + '/functions/v1/' + (CFG.aiFunction || 'munawib-ai'), { method:'POST', signal: opts && opts.signal,
       headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + token, apikey:CFG.supabaseAnonKey },
       body: JSON.stringify({ messages, tier: opts && opts.modelTier === 'quick' ? 'quick' : 'default' }) });
+    const j = await r.json().catch(() => ({}));
     if (r.status === 429) throw { code:'rate_limited' };
+    if (!r.ok || j.error){ aiNote('AI ' + r.status + ': ' + (j.detail || j.error || 'error')); }
     if (r.status === 404 || r.status === 401 || r.status === 500){ sample = null; aiState = 'local'; setAiPill(); }
     if (!r.ok) throw { code:'ai_unavailable' };
-    const j = await r.json(); return j.text || '';
+    aiErr = ''; return j.text || '';
   };
   const f = async (input, opts) => { const msgs = typeof input === 'string' ? [{ role:'user', content:input }] : input; const text = await call(msgs, opts || {}); if (opts && opts.onText) opts.onText({ text }); return { text }; };
   f.json = async (prompt, opts) => { const text = await call([{ role:'user', content:prompt }], opts || {}); const m = text.match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : text); };
@@ -637,7 +639,9 @@ async function cloudInit(){
 }
 
 /* ---------------- AI (Claude via the sample capability) ---------------- */
-let sample = null, aiState = 'checking';
+let sample = null, aiState = 'checking', aiErr = '', aiErrShown = false;
+/* show the server's reason once, so a broken AI setup is visible instead of silently local */
+function aiNote(msg){ aiErr = String(msg).slice(0, 160); console.warn('[Munawib]', aiErr); if (!aiErrShown){ aiErrShown = true; setTimeout(() => toast(aiErr, 8000), 50); } }
 function setAiPill(){
   const p = $('aiPill');
   p.textContent = aiState === 'on' ? L().aiOn : aiState === 'denied' ? L().aiDenied : aiState === 'local' ? L().aiLocal : L().aiChecking;
@@ -1076,7 +1080,7 @@ function localAgent(q){
   if (fin && S.todo.some(x => !x.done)){ const x = findTodo(fin); return { reply:'', actions:[{ tool:'complete_followup', args: x ? { id:x.id } : { id:'' } }] }; }
   return { reply: localAssist(q), actions:[] };
 }
-function engineLabel(){ return !sample ? L().engLocal : (CLOUD && sample.cloud) ? L().engCloud : L().engClaude; }
+function engineLabel(){ const e = !sample ? L().engLocal : (CLOUD && sample.cloud) ? L().engCloud : L().engClaude; return aiErr ? e + ' · ' + aiErr : e; }
 function brainPanel(){
   const l = L(), sec = (title, ...kids) => h('div', { class:'brain-sec' }, h('b', null, title), ...kids);
   return h('div', { class:'brain', id:'brainPanel' },
