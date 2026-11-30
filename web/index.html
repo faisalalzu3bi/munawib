@@ -1,0 +1,1257 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111111"><script src="config.js"></script>
+<title>Munawib · مُناوب</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>(function(){var l='en';try{l=localStorage.getItem('munawib.lang')||'en'}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: the radio device sits centre stage; the printed handover slip appears beside it (below on phones). */
+:root{
+  --red:#D7261E; --red-soft:#FF6B5E; --black:#111111; --char:#1E1E1E; --char-2:#2A2A2A;
+  --lcd:#B9C4AE; --lcd-ink:#1A2116; --amber:#F5B700; --green:#5BC27A;
+  --fg:#FFFFFF; --muted:#A8A8A8; --line:#333333; --page:#0A0A0A;
+  --paper:#F6F3EC; --paper-ink:#1B1B1B; --paper-line:#C9C3B6;
+  --f-head:'Cairo','IBM Plex Sans Arabic',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans Arabic','Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--page);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+button,input,select{font-family:inherit;font-size:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.top{max-width:1100px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand b{font-family:var(--f-head);font-weight:900;font-size:24px;letter-spacing:-.3px}
+.brand small{color:var(--muted);font-size:13px}
+.pill{font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px;background:var(--char);color:var(--muted);border:1px solid var(--line)}
+.pill.on{color:var(--green);border-color:#2f5a3b}
+.pill.warn{color:var(--amber);border-color:#5a4a12}
+.stage{max-width:1100px;margin:0 auto;display:flex;gap:32px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+
+/* ---------- device ---------- */
+.device{width:100%;max-width:410px;position:relative;padding-top:46px;flex:0 1 410px;min-width:0}
+.antenna{position:absolute;top:0;inset-inline-start:46px;width:22px;height:70px;border-radius:10px 10px 4px 4px;background:linear-gradient(90deg,#1a1a1a,#2c2c2c 50%,#161616)}
+.antenna:after{content:"";position:absolute;top:-6px;left:4px;width:14px;height:14px;border-radius:50%;background:#222}
+.led{position:absolute;top:30px;inset-inline-end:54px;width:10px;height:10px;border-radius:50%;background:#3a3a3a;box-shadow:0 0 0 3px #1a1a1a}
+.led.tx{background:var(--red);box-shadow:0 0 0 3px #1a1a1a,0 0 14px var(--red)}
+.led.busy{background:var(--amber);box-shadow:0 0 0 3px #1a1a1a,0 0 12px var(--amber)}
+.body{position:relative;background:var(--black);border-radius:34px;box-shadow:0 0 0 2px #262626,0 30px 70px -20px rgba(215,38,30,.28);overflow:hidden;display:flex;flex-direction:column}
+.head{background:var(--red);padding:16px 18px 18px;border-radius:0 0 26px 26px;display:flex;flex-direction:column;gap:12px}
+.head-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.head-row .name{font-family:var(--f-head);font-weight:900;font-size:28px;line-height:1}
+.head-row .st{font-size:12px;font-weight:700;background:var(--black);padding:4px 12px;border-radius:99px}
+.lcd{background:var(--lcd);color:var(--lcd-ink);border-radius:12px;padding:10px 14px;box-shadow:inset 0 2px 6px rgba(0,0,0,.3);display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;min-height:86px}
+.lcd .ch{grid-row:span 2;display:flex;flex-direction:column;align-items:center;border-inline-end:1px solid rgba(26,33,22,.25);padding-inline-end:12px}
+.lcd .ch span{font-size:10px;font-weight:700;opacity:.7}
+.lcd .ch b{font-family:var(--f-head);font-size:30px;font-weight:900;line-height:1.1}
+.lcd .meta{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;min-width:0}
+.lcd .meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcd .clock{font-variant-numeric:tabular-nums}
+.lcd .line{font-size:13px;font-weight:600;min-height:21px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lcd .line.live{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.55}}
+
+.tabs{display:flex;margin:14px 14px 0;background:var(--char);border-radius:14px;padding:4px;gap:4px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--muted);font-weight:700;font-size:13.5px;padding:9px 0;border-radius:10px;min-height:40px}
+.tabs button[aria-selected="true"]{background:var(--black);color:var(--fg);box-shadow:inset 0 -2px 0 var(--red)}
+.tabs .count{font-size:11px;background:var(--red);color:#fff;border-radius:99px;padding:0 6px;margin-inline-start:4px}
+
+.screen{padding:14px;display:flex;flex-direction:column;gap:10px;height:470px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.sec-title{font-family:var(--f-head);font-weight:800;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sec-title small{font-family:var(--f-body);font-weight:500;font-size:12px;color:var(--muted)}
+.card{background:var(--char);border-radius:14px;padding:11px 13px;display:flex;gap:11px;align-items:stretch}
+.card .strip{width:5px;border-radius:5px;flex-shrink:0;background:var(--muted)}
+.card .c{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.card .c .tl{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.card .c .tl b{font-weight:700}
+.card .c .tl span{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.card .c p{margin:0;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.card .fu{font-size:12px;color:var(--amber);display:flex;gap:6px;flex-wrap:wrap}
+.card.hot{box-shadow:inset 0 0 0 1.5px var(--red)}
+.sev-high .strip{background:var(--red)} .sev-high .tl b{color:var(--red-soft)}
+.sev-medium .strip{background:var(--amber)} .sev-medium .tl b{color:var(--amber)}
+.sev-done .strip{background:var(--green)} .sev-done .tl b{color:var(--green)}
+.sev-low .strip{background:var(--lcd)} .sev-low .tl b{color:var(--lcd)}
+.open{border:1.5px dashed #4a4a4a;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.open .tx{font-size:13.5px;display:flex;gap:8px;align-items:baseline}
+.open .tx time{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.open .tx span{overflow-wrap:anywhere;min-width:0}
+.empty{color:var(--muted);font-size:13.5px;text-align:center;padding:14px 6px}
+.ask{border:1.5px solid var(--red);border-radius:14px;padding:10px 13px;font-size:14px;line-height:1.6}
+.ask b{color:var(--red-soft)}
+.ask.ok{border-color:#2f5a3b}.ask.ok b{color:var(--green)}
+
+.btn{border:0;border-radius:99px;min-height:46px;padding:0 18px;font-family:var(--f-head);font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:#c01f18}
+.btn-ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px #555}
+.btn-ghost:hover{box-shadow:inset 0 0 0 1.5px #888}
+.btn-lcd{background:var(--lcd);color:var(--lcd-ink)}
+.btn[disabled]{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>.btn{flex:1}
+
+/* PTT */
+.ptt-zone{padding:8px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;border-top:1px solid #1f1f1f;background:linear-gradient(#111,#0d0d0d)}
+.ptt{width:210px;max-width:100%;height:78px;border-radius:39px;border:0;background:var(--red);color:#fff;font-family:var(--f-head);font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 0 0 6px rgba(215,38,30,.22);touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .08s}
+.ptt.rec{background:#2A2A2A;box-shadow:0 0 0 6px var(--red),0 0 30px rgba(215,38,30,.6);transform:scale(.97)}
+.ptt[disabled]{opacity:.5}
+.hint{font-size:12px;color:var(--muted);text-align:center}
+.type{display:flex;gap:6px;width:100%}
+.type input{flex:1;min-width:0;background:var(--char);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:0 12px;min-height:44px}
+.type button{border:0;border-radius:12px;background:var(--char-2);color:var(--fg);font-weight:700;padding:0 14px;min-height:44px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.chips button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:99px;font-size:12px;padding:5px 11px;min-height:32px}
+.chips button:hover{color:var(--fg);border-color:#666}
+.foot{display:flex;gap:8px;padding:0 14px 16px}
+.foot .btn{flex:1}
+
+/* shift setup */
+.setup{display:flex;flex-direction:column;gap:10px}
+.setup label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.setup input,.setup select{background:var(--char);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:0 12px;min-height:44px}
+.banner{background:#2a220a;color:var(--amber);border-radius:12px;padding:8px 12px;font-size:12.5px;line-height:1.5}
+.banner button{background:none;border:0;color:var(--fg);text-decoration:underline;padding:0;font-weight:700}
+
+/* report */
+.overview{background:var(--lcd);color:var(--lcd-ink);border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.65;box-shadow:inset 0 2px 6px rgba(0,0,0,.2)}
+.h-red{color:var(--red-soft)} .h-green{color:var(--green)} .h-amber{color:var(--amber)} .h-grey{color:#BDBDBD}
+.qa{display:flex;gap:6px}
+.qa input{flex:1;min-width:0;background:var(--char);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:0 12px;min-height:44px}
+.answer{background:var(--char);border-radius:14px;padding:10px 13px;font-size:14px;line-height:1.65;white-space:pre-wrap}
+.answer b{color:var(--red-soft);font-weight:700}
+.arch{background:var(--char);border:0;border-radius:14px;padding:11px 13px;text-align:start;color:var(--fg);display:flex;flex-direction:column;gap:2px;width:100%}
+.arch b{font-family:var(--f-head);font-weight:800}
+.arch span{font-size:12.5px;color:var(--muted)}
+.arch:hover{background:var(--char-2)}
+.think{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:8px}
+.think:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--amber);animation:pulse .9s infinite}
+
+/* paper slip */
+.slip-wrap{flex:0 1 380px;min-width:0;width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px;padding-top:46px}
+.printer{height:18px;background:#1c1c1c;border-radius:10px 10px 0 0;box-shadow:inset 0 -6px 0 #050505}
+.slip{background:var(--paper);color:var(--paper-ink);padding:18px 18px 26px;font-size:13px;line-height:1.65;margin-top:-8px;
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 10px) no-repeat,radial-gradient(circle 6px at 8px 100%,transparent 6px,#000 6.5px) bottom/16px 10px repeat-x;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - 10px) no-repeat,radial-gradient(circle 6px at 8px 100%,transparent 6px,#000 6.5px) bottom/16px 10px repeat-x}
+.slip.feed{animation:feed 1.4s ease-out}
+@keyframes feed{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.slip h3{font-family:var(--f-head);font-weight:900;font-size:18px;margin:0;text-align:center}
+.slip .sub{text-align:center;font-size:12px;color:#555;margin-bottom:8px}
+.slip hr{border:0;border-top:1.5px dashed var(--paper-line);margin:10px 0}
+.slip h4{font-family:var(--f-head);font-size:13.5px;margin:0 0 4px}
+.slip ul{margin:0;padding-inline-start:18px}
+.slip li{margin-bottom:3px}
+.slip .tag{font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-inline-end:6px;display:inline-block}
+.slip .t-high{color:#B01810}.slip .t-medium{color:#8A6400}
+.slip .sign{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-top:14px}
+.slip .sign div{flex:1;border-top:1px solid #888;padding-top:4px;text-align:center}
+.slip-empty{border:1.5px dashed #333;border-radius:14px;color:var(--muted);padding:24px 18px;text-align:center;font-size:13.5px}
+.slip-actions{display:flex;gap:8px;flex-wrap:wrap}
+.slip-actions .btn{flex:1;min-height:42px;font-size:14px}
+.note{font-size:12px;color:var(--muted);text-align:center;max-width:1100px;margin:22px auto 0}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--lcd);color:var(--lcd-ink);font-weight:700;padding:9px 18px;border-radius:99px;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:20;max-width:calc(100% - 32px)}
+@media (max-width:860px){.slip-wrap{padding-top:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lang{display:inline-flex;background:var(--char);border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px}
+.lang button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:13px;border-radius:99px;padding:0 12px;min-height:32px}
+.lang button[aria-pressed="true"]{background:var(--red);color:#fff}
+:lang(en) .head-row .name,:lang(en) .brand b{letter-spacing:0}
+[hidden]{display:none!important}
+.tabs button{font-size:12.5px;padding:8px 0}
+.tx-tools{display:inline-flex;gap:2px;margin-inline-start:auto;flex-shrink:0}
+.ib{border:0;background:transparent;color:var(--muted);border-radius:8px;min-width:32px;min-height:32px;font-size:14px;display:inline-grid;place-items:center}
+.ib:hover{background:var(--char-2);color:var(--fg)}
+.ib.danger{color:var(--red-soft);font-size:12px;font-weight:700;padding:0 8px;min-width:auto}
+.open .tx{align-items:center}
+.open .tx input{flex:1;min-width:0;background:var(--black);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:0 10px;min-height:38px}
+.todo{background:var(--char);border-radius:14px;padding:10px 12px;display:flex;gap:11px;align-items:flex-start}
+.todo input[type=checkbox]{width:22px;height:22px;margin:3px 0 0;accent-color:var(--red);flex-shrink:0}
+.todo label{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.todo label b{font-weight:600;font-size:14px;line-height:1.5;unicode-bidi:plaintext}
+.todo label span{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.todo label em{font-style:normal;color:var(--amber);font-weight:700}
+.todo.done{opacity:.5}.todo.done b{text-decoration:line-through}
+.meter{background:var(--lcd);color:var(--lcd-ink);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:inset 0 2px 6px rgba(0,0,0,.2)}
+.meter b{font-family:var(--f-head);font-size:26px;font-weight:900;line-height:1}
+.add{display:flex;gap:6px;flex-wrap:wrap}
+.add input{flex:1 1 140px;min-width:0;background:var(--char);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:0 12px;min-height:44px}
+.chat{display:flex;flex-direction:column;gap:8px}
+.bub{max-width:88%;border-radius:16px;padding:9px 13px;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.bub.bot{background:var(--char);align-self:flex-start;border-start-start-radius:4px}
+.bub.me{background:var(--red);color:#fff;align-self:flex-end;border-start-end-radius:4px}
+.bub.wait{color:var(--muted)}
+.assist-in{display:flex;gap:6px;padding:10px 14px 16px;border-top:1px solid #1f1f1f}
+.assist-in input{flex:1;min-width:0;background:var(--char);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:0 12px;min-height:46px}
+.recv{border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;display:flex;flex-direction:column;gap:8px}
+.card .c .tl .ib{min-height:24px;min-width:24px;font-size:12px}
+.auth-wrap{display:none;max-width:440px;margin:0 auto}
+body.signed-out .auth-wrap{display:block}
+body.signed-out .stage,body.signed-out #micPill{display:none}
+.auth{background:var(--black);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:22px;padding:22px 20px;display:flex;flex-direction:column;gap:10px}
+.auth-sub{margin:0;color:var(--muted);font-size:13.5px}
+.auth-form{display:flex;flex-direction:column;gap:12px}
+.auth-form label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
+.auth-form input,.auth-form select{background:var(--char);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:0 12px;min-height:46px;font-size:15px}
+.auth-form small{font-weight:400}
+.auth-msg{margin:0;min-height:1.4em;font-size:13px;color:var(--amber)}
+.linkish{background:none;border:0;color:var(--fg);text-decoration:underline;font-size:13.5px;padding:6px;min-height:40px}
+.userbtn{cursor:pointer;color:var(--fg)}
+.userbtn:hover{border-color:var(--red)}
+.ask.inc{border-color:var(--amber);display:flex;flex-direction:column;gap:6px}
+.inc-row{display:flex;gap:6px}.inc-row .btn{flex:1;min-height:40px;font-size:13.5px}
+.brain{background:var(--char);border:1px solid #3a3a3a;border-radius:14px;padding:10px 13px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.brain .sec-title{margin:0}
+.brain-sec b{display:block;font-size:12px;color:var(--amber);letter-spacing:.3px;text-transform:uppercase}
+.brain-sec ul{margin:4px 0 0;padding-inline-start:18px}.brain-sec p{margin:4px 0 0}
+.brain code{background:var(--black);color:var(--lcd);border-radius:6px;padding:1px 6px;font-size:12px;direction:ltr;unicode-bidi:isolate}
+.brain-btn{margin-inline-start:auto;background:var(--char);border:1px solid var(--line);color:var(--fg);border-radius:99px;font-size:12px;font-weight:700;padding:0 12px;min-height:30px}
+.brain-btn[aria-expanded="true"]{background:var(--amber);color:var(--black);border-color:var(--amber)}
+.acts{margin-top:6px;display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--green);font-weight:600}
+.card p,.overview,.answer,.slip li,.slip>div:not(.sign):not(.sub),.fu span{unicode-bidi:plaintext}
+</style>
+
+<div class="top">
+  <div class="brand"><b id="brandName">Munawib</b><small id="brandSub"></small></div>
+  <div class="row">
+    <span class="pill" id="aiPill"></span>
+    <span class="pill" id="micPill"></span>
+    <span class="pill on" id="syncPill" hidden></span>
+    <button class="pill userbtn" id="userBtn" hidden></button>
+    <div class="lang" role="group" aria-label="Language / اللغة">
+      <button id="langEn" lang="en" aria-pressed="true">English</button>
+      <button id="langAr" lang="ar" aria-pressed="false">عربي</button>
+    </div>
+  </div>
+</div>
+
+<div class="auth-wrap"><section class="auth" id="authBox" aria-live="polite"></section></div>
+<div class="stage">
+  <section class="device" id="device">
+    <div class="antenna" aria-hidden="true"></div>
+    <div class="led" id="led" aria-hidden="true"></div>
+    <div class="body">
+      <div class="head">
+        <div class="head-row"><span class="name" id="devName"></span><span class="st" id="headSt"></span></div>
+        <div class="lcd" aria-live="polite">
+          <div class="ch"><span id="lcdCh"></span><b>1</b></div>
+          <div class="meta"><span id="lcdUnit"></span><span class="clock" id="lcdClock"></span></div>
+          <div class="line" id="lcdLine"></div>
+        </div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-radio" aria-selected="true" data-tab="radio"></button>
+        <button role="tab" id="tab-tasks" aria-selected="false" data-tab="tasks"></button>
+        <button role="tab" id="tab-report" aria-selected="false" data-tab="report"></button>
+        <button role="tab" id="tab-assist" aria-selected="false" data-tab="assist"></button>
+        <button role="tab" id="tab-archive" aria-selected="false" data-tab="archive"></button>
+      </div>
+      <div class="screen" id="screen" role="tabpanel"></div>
+      <div id="bottom"></div>
+    </div>
+  </section>
+
+  <aside class="slip-wrap" id="slipAside">
+    <div class="printer" aria-hidden="true"></div>
+    <div id="slipBox"></div>
+    <div class="slip-actions" id="slipActions" hidden>
+      <button class="btn btn-lcd" id="dlBtn"></button>
+      <button class="btn btn-ghost" id="copyBtn"></button>
+    </div>
+  </aside>
+</div>
+<p class="note" id="footNote"></p>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+'use strict';
+/* ---------------- i18n ---------------- */
+const T = {
+  en: {
+    brand:'Munawib', sub:'Device simulator · Namkeen AI Hackathon 2026', device:'Munawib device', slipLabel:'Printed report',
+    aiChecking:'AI: checking…', aiOn:'AI: connected', aiLocal:'Summaries: local mode, no AI', aiDenied:'Summaries: local mode (AI not allowed)',
+    micOn:'Mic: ready (English)', micOff:'Mic unavailable here: type the message', online:'● Online', channel:'CH',
+    tabRadio:'Radio', tabReport:'Report', tabArchive:'Archive', ready:'Ready',
+    noShift:'No active shift', lcdStart:'Start a new shift', lcdEnded:'Shift ended · report ready', lcdOpen:(n) => 'Task in progress · ' + n + ' msg', lcdIdle:'Ready · push to talk',
+    capturing:'Listening…', captured:'Captured: ', summarizing:'Summarizing task…', building:'Building handover report…',
+    newShiftTitle:'Start a new shift', operator:'Operator', yourName:'Your name', unit:'Unit', shiftLbl:'Shift', startShift:'Start shift',
+    shifts:[['Night','7 PM – 7 AM'],['Day','7 AM – 7 PM']], defUnit:'Process Unit 2', defOp:'Operator',
+    exampleBanner:'This is a ready-made example shift for the demo. Try push-to-talk, or ', exampleBtn:'start an empty shift',
+    endedBanner:'Shift ended. ', endedBanner2:'The handover report is ready in the Report tab.', backToShift:'Back to the shift to add more',
+    currentTask:'Current task', msgs:(n) => n + ' messages', noMsgs:'No messages yet', openEmpty:'Hold the button and speak. Each message joins this task until you close it.',
+    endTask:'Close & summarize task', summarizingBtn:'Summarizing…', captured2:'Captured by the device', tasksN:(n) => n + ' tasks', noTasks:'No tasks summarized yet.',
+    taskDone:'Task summarized and added to the report',
+    sev:{ high:'High', medium:'Medium', low:'Info', done:'Done' },
+    cats:{ isolation:'Equipment isolation', alarm:'Alarm', permit:'Work permit', leak:'Leak', maintenance:'Maintenance', operations:'Operations', safety:'Safety', other:'Other' },
+    reportTitle:'Shift handover report', overview:'Summary: ', attention:'Needs attention', pending:'Pending for incoming shift', doneSec:'Completed this shift', unitStatus:'Unit status',
+    asks:'Munawib asks: ', reportEmpty:'The report is built when you end the shift. Munawib gathers every task summary and puts the hazards first.',
+    endShift:'End shift & build report', buildingNow:'Munawib is building the handover report…', printArchive:'Print & archive', handover:'Hand over & start new shift',
+    printed:'Report printed and saved to the archive', askTitle:'Ask Munawib', askSub:'From this shift and the archive', askPh:'Ask: anything on compressor B?', askDef:'Anything on compressor B?', askBtn:'Ask', searching:'Searching the log…', bot:'Munawib: ',
+    archTitle:'Shift archive', reportsN:(n) => n + ' reports', archEmpty:'Every report you print is archived here automatically.', exampleTag:' (example)', shiftWord:'', viewSlip:'view printed report',
+    pttLabel:'Hold and speak', ptt:'Push to talk', sending:'Transmitting…', pttHintOn:'Hold and speak normally, or press Space on the button', pttHintOff:'Mic is unavailable in this view: type the message or pick a demo message',
+    typePh:'Or type the message as you said it…', typeLbl:'Message text', send:'Send',
+    micDenied:'Mic not allowed here. Type the message instead.', typeHint:'In this view: type what you said in the box', noSpeech:'No speech captured. Hold the button and speak.',
+    slipEmpty:'The printed handover report comes out here at the end of the shift.', download:'Download report', copy:'Copy text', copied:'Report text copied', copyManual:'Select the text and copy it',
+    handedBy:'Handed over by: ', sigOut:'Outgoing operator', sigIn:'Incoming operator', footNote:'Example shift data is fictional. Data is stored in your browser only.',
+    rateLimited:'Service busy, used local summary this time', noRecord:'Nothing recorded about this in the saved shifts.',
+    noChange:'No change reported from the previous shift', noHazards:'No hazards recorded. ', hazardsN:(n, top) => n + ' item(s) need attention, the most serious: ' + top + '. ', doneOf:(d, n) => d + ' of ' + n + ' tasks completed.', noneLogged:'No tasks were logged this shift.',
+    qPermit:'You did not mention any work permits. Is any permit open?', qPermit2:'Is any other work permit open besides the ones mentioned?', qIso:'Is any equipment isolated that was not mentioned?',
+    followPrefix:'Follow up: ', nextOp:'Incoming operator', startOfShift:'Start of shift', stop:['about','anything','there','what','with','have','the','any','on','is'],
+    demos:['Pump 3 is making a strange noise, need maintenance to check it in the morning', 'Small leak at valve 12, we isolated the area', 'Done, maintenance finished pump 3 and it is back in service', 'Hot work permit on tank 5 is closed'],
+    tabTasks:'Tasks', tabAssist:'Assistant', tasksTitle:'Follow-up tasks', openOf:(o,n) => o + ' / ' + n, openLbl:'Open', tasksEmpty:'No follow-ups yet. Pending items from summarized tasks appear here automatically.',
+    carried:'Carried over', addPh:'New follow-up task…', ownerPh:'Owner', duePh:'Due', add:'Add', del:'Delete', confirmDel:'Delete?', edit:'Edit message', save:'Save',
+    recvTitle:'Incoming operator acknowledgment', recvPh:'Incoming operator name', recvBtn:'Acknowledge receipt', receivedBy:(n,t) => 'Received by ' + n + ' at ' + t, startNext:'Start next shift with carried tasks',
+    recvNeedPrint:'Print & archive first, then the incoming operator acknowledges.', receivedSlip:'Received by: ',
+    assistTitle:'Munawib assistant', assistSub:'Shift, hazards, tasks, archive', assistHello:'Hi, I am Munawib. Ask me about this shift: hazards, open permits, pending tasks, or any piece of equipment. I answer only from what was logged.',
+    assistChips:['What is still pending?','Any hazards I must know?','Anything on compressor B?','Write my handover in 3 lines'], assistPh:'Ask Munawib…', thinking:'Thinking…', clearChat:'Clear chat',
+    pendingHdr:'Pending tasks:', noPending:'No pending tasks.', hazardsHdr:'Items needing attention:', noHazShort:'No hazards were logged this shift.', briefHdr:'Handover in brief:', permitsHdr:'What was logged about permits:', noPermits:'No work permits were logged this shift.',
+    defaultOwner:'Incoming operator', aiErr:'Could not reach the AI, answered from the local log instead.',
+    speech:'en-US', locale:'en-GB', am:'AM', pm:'PM', langName:'English'
+  },
+  ar: {
+    brand:'مُناوب', sub:'محاكاة الجهاز · هاكاثون نمكّن 2026', device:'جهاز مُناوب', slipLabel:'التقرير المطبوع',
+    aiChecking:'الذكاء الاصطناعي: جارٍ التحقق…', aiOn:'الذكاء الاصطناعي: متصل', aiLocal:'التلخيص: وضع محلي بدون ذكاء اصطناعي', aiDenied:'التلخيص: وضع محلي (لم يُسمح بالذكاء الاصطناعي)',
+    micOn:'الميكروفون: جاهز (عربي)', micOff:'الميكروفون غير متاح هنا: اكتب الرسالة', online:'● متصل', channel:'القناة',
+    tabRadio:'اللاسلكي', tabReport:'التقرير', tabArchive:'الأرشيف', ready:'جاهز',
+    noShift:'لا توجد وردية', lcdStart:'ابدأ وردية جديدة', lcdEnded:'الوردية منتهية · التقرير جاهز', lcdOpen:(n) => 'عمل جارٍ · ' + n + ' رسالة', lcdIdle:'جاهز · اضغط وتكلّم',
+    capturing:'يلتقط…', captured:'التُقط: ', summarizing:'يلخّص العمل…', building:'يجهّز تقرير التسليم…',
+    newShiftTitle:'بدء وردية جديدة', operator:'المشغّل', yourName:'اسمك', unit:'الوحدة', shiftLbl:'الوردية', startShift:'ابدأ الوردية',
+    shifts:[['الليلية','7م – 7ص'],['الصباحية','7ص – 7م']], defUnit:'وحدة المعالجة 2', defOp:'المشغّل',
+    exampleBanner:'هذه وردية تجريبية جاهزة للعرض. جرّب الضغط والتكلّم، أو ', exampleBtn:'ابدأ وردية جديدة فارغة',
+    endedBanner:'انتهت الوردية. ', endedBanner2:'تقرير التسليم جاهز في تبويب «التقرير».', backToShift:'رجوع للوردية وإضافة المزيد',
+    currentTask:'العمل الجاري', msgs:(n) => n + ' رسالة', noMsgs:'لا رسائل بعد', openEmpty:'اضغط مطوّلاً على الزر وتكلّم. كل رسالة تنضاف لهذا العمل حتى تنهيه.',
+    endTask:'إنهاء العمل وتلخيصه', summarizingBtn:'يلخّص…', captured2:'التقطه الجهاز', tasksN:(n) => n + ' أعمال', noTasks:'لم يُلخَّص أي عمل بعد.',
+    taskDone:'تم تلخيص العمل وإضافته للتقرير',
+    sev:{ high:'عالٍ', medium:'متوسط', low:'معلومة', done:'تم' },
+    cats:{ isolation:'عزل معدّة', alarm:'إنذار', permit:'تصريح عمل', leak:'تسرّب', maintenance:'صيانة', operations:'تشغيل', safety:'سلامة', other:'أخرى' },
+    reportTitle:'تقرير تسليم الوردية', overview:'الخلاصة: ', attention:'يحتاج انتباه', pending:'معلّق للمستلم', doneSec:'تم خلال الوردية', unitStatus:'حالة الوحدة',
+    asks:'مُناوب يسأل: ', reportEmpty:'التقرير يجهز عند إنهاء الوردية. مُناوب يجمع ملخصات كل الأعمال ويرتّبها: الخطر أولاً.',
+    endShift:'إنهاء الوردية وإعداد التقرير', buildingNow:'مُناوب يجهّز تقرير التسليم…', printArchive:'اطبع وأرشف', handover:'سلّم وابدأ وردية جديدة',
+    printed:'طُبع التقرير وحُفظت نسخة في الأرشيف', askTitle:'اسأل مُناوب', askSub:'من الوردية والأرشيف', askPh:'اسأل: فيه شي على الضاغط ب؟', askDef:'فيه شي على الضاغط ب؟', askBtn:'اسأل', searching:'يبحث في السجل…', bot:'مُناوب: ',
+    archTitle:'أرشيف الورديات', reportsN:(n) => n + ' تقارير', archEmpty:'كل تقرير تطبعه يُحفظ هنا تلقائياً.', exampleTag:' (تجريبية)', shiftWord:'الوردية ', viewSlip:'اعرض التقرير المطبوع',
+    pttLabel:'اضغط مطوّلاً وتكلّم', ptt:'اضغط وتكلّم', sending:'أرسل…', pttHintOn:'اضغط مطوّلاً وتكلّم مثل العادة، أو اضغط المسافة على الزر', pttHintOff:'الميكروفون غير متاح في هذا العرض، فاكتب الرسالة أو اختر رسالة تجريبية',
+    typePh:'أو اكتب الرسالة كما قلتها…', typeLbl:'نص الرسالة', send:'أرسل',
+    micDenied:'الميكروفون غير مسموح هنا. اكتب الرسالة بدلاً منه.', typeHint:'في هذا العرض: اكتب ما قلته في الخانة', noSpeech:'لم يُلتقط كلام. اضغط مطوّلاً وتكلّم.',
+    slipEmpty:'هنا يخرج تقرير التسليم المطبوع في نهاية الوردية.', download:'تنزيل التقرير', copy:'نسخ النص', copied:'نُسخ نص التقرير', copyManual:'حدّد النص وانسخه يدوياً',
+    handedBy:'المسلِّم: ', sigOut:'توقيع المسلِّم', sigIn:'توقيع المستلم', footNote:'بيانات الوردية التجريبية افتراضية. البيانات تُحفظ في متصفحك فقط.',
+    rateLimited:'ضغط على الخدمة، استخدمت التلخيص المحلي هذه المرة', noRecord:'ما لقيت شيئاً مسجّلاً عن هذا في الورديات المحفوظة.',
+    noChange:'لا تغيير مذكور عن الوردية السابقة', noHazards:'لا توجد بنود خطرة مسجّلة. ', hazardsN:(n, top) => 'يوجد ' + n + ' بند يحتاج انتباه، أخطرها: ' + top + '. ', doneOf:(d, n) => 'أُنجز ' + d + ' من ' + n + ' أعمال.', noneLogged:'لم يُسجَّل أي عمل في هذه الوردية.',
+    qPermit:'لم تذكر شيئاً عن تصاريح العمل. هل يوجد تصريح مفتوح؟', qPermit2:'هل يوجد تصريح عمل آخر مفتوح غير المذكور؟', qIso:'هل توجد معدّة معزولة لم تُذكر؟',
+    followPrefix:'متابعة: ', nextOp:'مشغّل الوردية التالية', startOfShift:'بداية الوردية', stop:['فيه','هل','على','شي','شيء','عن','في','وش','ايش','كيف'],
+    demos:['المضخة 3 فيها صوت غريب، نبي الصيانة تشوفها الصبح', 'فيه تسريب بسيط عند الصمام 12، عزلنا المنطقة', 'تم، الصيانة خلصت من المضخة 3 ورجعت للخدمة', 'تصريح العمل الساخن في الخزان 5 انقفل'],
+    tabTasks:'المهام', tabAssist:'المساعد', tasksTitle:'مهام المتابعة', openOf:(o,n) => o + ' / ' + n, openLbl:'المفتوحة', tasksEmpty:'لا توجد مهام بعد. البنود المعلّقة من ملخصات الأعمال تظهر هنا تلقائياً.',
+    carried:'مُرحّلة من وردية سابقة', addPh:'مهمة متابعة جديدة…', ownerPh:'المسؤول', duePh:'الموعد', add:'أضف', del:'حذف', confirmDel:'تأكيد الحذف؟', edit:'تعديل الرسالة', save:'حفظ',
+    recvTitle:'استلام المشغّل القادم', recvPh:'اسم المستلم', recvBtn:'تأكيد الاستلام', receivedBy:(n,t) => 'استلمها ' + n + ' الساعة ' + t, startNext:'ابدأ الوردية التالية مع المهام المرحّلة',
+    recvNeedPrint:'اطبع وأرشف أولاً، ثم يؤكد المستلم الاستلام.', receivedSlip:'المستلم: ',
+    assistTitle:'مساعد مُناوب', assistSub:'الوردية، الخطر، المهام، الأرشيف', assistHello:'أهلاً، أنا مُناوب. اسألني عن هذه الوردية: البنود الخطرة، التصاريح المفتوحة، المهام المعلّقة، أو أي معدّة. أجاوب فقط مما تسجّل.',
+    assistChips:['وش الباقي معلّق؟','فيه خطر لازم أعرفه؟','فيه شي على الضاغط ب؟','اكتب لي التسليم في 3 أسطر'], assistPh:'اسأل مُناوب…', thinking:'يفكّر…', clearChat:'مسح المحادثة',
+    pendingHdr:'المهام المعلّقة:', noPending:'لا توجد مهام معلّقة.', hazardsHdr:'بنود تحتاج انتباه:', noHazShort:'لم يُسجَّل أي خطر في هذه الوردية.', briefHdr:'التسليم باختصار:', permitsHdr:'ما سُجّل عن التصاريح:', noPermits:'لم يُسجَّل أي تصريح عمل في هذه الوردية.',
+    defaultOwner:'مشغّل الوردية التالية', aiErr:'تعذّر الوصول للذكاء الاصطناعي، فأجبت من السجل المحلي.',
+    speech:'ar-SA', locale:'ar-SA-u-ca-gregory-nu-latn', am:'ص', pm:'م', langName:'Arabic (العربية الفصحى المختصرة)'
+  }
+};
+let LANG = 'en';
+try { LANG = localStorage.getItem('munawib.lang') === 'ar' ? 'ar' : 'en'; } catch(e){}
+const L = () => T[LANG];
+/* ---- strings added for the agent, brain panel and cloud accounts ---- */
+Object.assign(T.en, {
+  brainBtn:'Brain', brainTitle:'How the assistant thinks',
+  brainRulesH:'Instructions', brainRules:['Answer only from this shift log, the follow-ups and the last 5 archived shifts.','Safety first: isolations, open permits and leaks come before anything else.','Never invent facts or give operating instructions beyond the log.','Act only when you ask: it can add or close follow-ups, and tells you what it did.'],
+  brainKnowH:'Knowledge', brainKnow:(t,f,a) => t + ' tasks this shift · ' + f + ' follow-ups · ' + a + ' archived reports',
+  brainToolsH:'Tools', brainTools:[['search_log','Read the shift log and archive (always on)'],['add_followup','Add a follow-up to the Tasks tab'],['complete_followup','Mark a follow-up as done']],
+  brainEngineH:'Engine', engClaude:'Claude (AI)', engCloud:'Claude through your secure server', engLocal:'Local rules, no AI: try “add task …” or “close task …”',
+  actAdded:(a) => '✓ Added follow-up: ' + a, actDone:(a) => '✓ Marked done: ' + a, actNoShift:'Start a shift first, then I can add follow-ups.', actNotFound:'I could not find that follow-up in the open list.',
+  agentAddRe:/^\s*(?:please\s+)?(?:add|create|new|log)\s+(?:a\s+)?(?:task|follow[- ]?up|todo|to-do)\s*[:\-–,]?\s*(.+)$/i,
+  agentDoneRe:/^\s*(?:please\s+)?(?:mark|complete|close|finish|tick)\s+(?:the\s+)?(?:task|follow[- ]?up|todo)?\s*[:\-–,]?\s*(.+?)(?:\s+(?:as\s+)?done)?\s*$/i,
+  assistChips2:['Add task: check pump 3 vibration at 9 AM'],
+  authTitle:'Sign in to Munawib', authSub:'Your shifts, follow-ups and handover reports are saved to your account.', email:'Email', password:'Password',
+  dispName:'Display name', signIn:'Sign in', signUp:'Create account', toSignUp:'New here? Create an account', toSignIn:'Have an account? Sign in',
+  authWait:'Please wait…', authCheck:'Account created. Check your email to confirm it, then sign in.', authErr:'Could not sign in: ', pwHint:'At least 8 characters',
+  signOut:'Sign out', synced:'Saved to account', syncing:'Saving…', syncErr:'Not saved, retrying', cloudFoot:'Signed in. Your data is saved to your account and protected by row-level security; other operators only see handover reports from your unit.',
+  incTitle:'Handover waiting for you', incText:(op, sh, t) => op + ' · ' + sh + ' shift · ended ' + t, incView:'View report', incAck:'I received it',
+  incDone:(n) => 'Handover acknowledged. ' + n + ' open follow-ups moved to your Tasks.', incErr:'Could not acknowledge: ', unitFixed:'Your unit (from your account)', loadErr:'Could not load your data. Check your connection and refresh.'
+});
+Object.assign(T.ar, {
+  brainBtn:'العقل', brainTitle:'كيف يفكّر المساعد',
+  brainRulesH:'التعليمات', brainRules:['يجاوب فقط من سجل الوردية والمتابعات وآخر 5 ورديات في الأرشيف.','السلامة أولاً: العزل والتصاريح المفتوحة والتسربات قبل أي شيء.','لا يخترع معلومات ولا يعطي تعليمات تشغيل خارج السجل.','لا ينفّذ إلا إذا طلبت: يضيف متابعة أو يقفلها، ويقول لك وش سوّى.'],
+  brainKnowH:'المعرفة', brainKnow:(t,f,a) => t + ' مهام في الوردية · ' + f + ' متابعات · ' + a + ' تقارير مؤرشفة',
+  brainToolsH:'الأدوات', brainTools:[['search_log','قراءة سجل الوردية والأرشيف (دائماً)'],['add_followup','إضافة متابعة في تبويب المهام'],['complete_followup','تعليم متابعة كمنجزة']],
+  brainEngineH:'المحرّك', engClaude:'Claude (ذكاء اصطناعي)', engCloud:'Claude عبر خادمك الآمن', engLocal:'قواعد محلية بدون ذكاء اصطناعي: جرّب «أضف مهمة …» أو «اقفل مهمة …»',
+  actAdded:(a) => '✓ أضفت متابعة: ' + a, actDone:(a) => '✓ تم تعليمها منجزة: ' + a, actNoShift:'ابدأ وردية أولاً، بعدها أقدر أضيف متابعات.', actNotFound:'ما لقيت هذي المتابعة في القائمة المفتوحة.',
+  agentAddRe:/^\s*(?:لو سمحت\s+)?(?:أضف|اضف|ضيف|أضيف|سجّل|سجل)\s+(?:لي\s+)?(?:مهمة|مهمه|متابعة|متابعه)\s*[:\-–،,]?\s*(.+)$/,
+  agentDoneRe:/^\s*(?:لو سمحت\s+)?(?:اقفل|أقفل|قفّل|قفل|أغلق|اغلق|سكّر|سكر|أنجز|انجز|خلّص|خلص)\s+(?:مهمة|مهمه|متابعة|متابعه)?\s*[:\-–،,]?\s*(.+)$/,
+  assistChips2:['أضف مهمة: فحص اهتزاز المضخة 3 الساعة 9 الصبح'],
+  authTitle:'سجّل الدخول إلى مُناوب', authSub:'ورديّاتك ومتابعاتك وتقارير التسليم تُحفظ في حسابك.', email:'البريد الإلكتروني', password:'كلمة المرور',
+  dispName:'الاسم الظاهر', signIn:'دخول', signUp:'إنشاء حساب', toSignUp:'جديد؟ أنشئ حساباً', toSignIn:'عندك حساب؟ سجّل الدخول',
+  authWait:'لحظة…', authCheck:'تم إنشاء الحساب. افتح بريدك لتأكيده، ثم سجّل الدخول.', authErr:'تعذّر الدخول: ', pwHint:'8 أحرف على الأقل',
+  signOut:'خروج', synced:'محفوظ في الحساب', syncing:'جارٍ الحفظ…', syncErr:'لم يُحفظ، نعيد المحاولة', cloudFoot:'تم تسجيل الدخول. بياناتك محفوظة في حسابك ومحمية بقواعد أمان على مستوى الصفوف؛ المشغّلون الآخرون يشوفون فقط تقارير التسليم في وحدتك.',
+  incTitle:'تسليم بانتظارك', incText:(op, sh, t) => op + ' · الوردية ' + sh + ' · انتهت ' + t, incView:'عرض التقرير', incAck:'استلمت',
+  incDone:(n) => 'تم تأكيد الاستلام. انتقلت ' + n + ' متابعات مفتوحة إلى مهامك.', incErr:'تعذّر تأكيد الاستلام: ', unitFixed:'وحدتك (من حسابك)', loadErr:'تعذّر تحميل بياناتك. تأكد من الاتصال وحدّث الصفحة.'
+});
+
+/* ---------------- helpers ---------------- */
+const $ = (id) => document.getElementById(id);
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  if (attrs) for (const [k,v] of Object.entries(attrs)){
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()){ if (k == null || k === false) continue; el.append(k.nodeType ? k : document.createTextNode(String(k))); }
+  return el;
+}
+const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Math.random().toString(36).slice(2,9) + Date.now().toString(36);
+const pad = (n) => String(n).padStart(2,'0');
+function fmtTime(ts){ const d = new Date(ts); let hh = d.getHours(); const ap = hh < 12 ? L().am : L().pm; hh = hh % 12 || 12; return hh + ':' + pad(d.getMinutes()) + ' ' + ap; }
+function fmtDate(ts){ try { return new Date(ts).toLocaleDateString(L().locale,{day:'numeric',month:'long',year:'numeric'}); } catch(e){ return new Date(ts).toDateString(); } }
+let toastT;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
+const CAT_KEYS = Object.keys(T.en.cats);
+const catLabel = (k) => L().cats[k] || L().cats.other;
+const sevLabel = (k) => L().sev[k] || L().sev.low;
+
+/* ---------------- state ---------------- */
+const KEY = 'munawib.v2';
+function at(h_, m){ const d = new Date(); d.setHours(h_, m, 0, 0); if (h_ >= 19) d.setDate(d.getDate()-1); return d.getTime(); }
+const SEED = {
+  en: { op:'Faisal', unit:'Process Unit 2', name:'Night', hours:'7 PM – 7 AM', tasks:[
+    ['isolation','high','pending','Compressor B isolated for maintenance','Compressor B is isolated for maintenance and work permit 2231 is still open. Do not start it before the permit is closed.',['Close compressor B work permit before any start-up','Shift supervisor','Before start-up'],[[23,20,'Compressor B is isolated for maintenance, permit 2231 is still open'],[23,24,'Nobody starts compressor B until the permit is closed']]],
+    ['alarm','medium','pending','Repeated high-pressure alarm on line 4','High-pressure alarm on line 4 repeated three times; maintenance was informed. Needs follow-up.',['Follow up the cause of the line 4 alarm with maintenance','Unit operator','Start of shift'],[[1,5,'High pressure alarm on line 4'],[1,40,'Alarm came back a third time, maintenance informed']]],
+    ['maintenance','done','done','Pump 2 filter replaced','Pump 2 filter was replaced and the pump is back in service.',null,[[3,40,'Pump 2 filter changed, back in service']]]]},
+  ar: { op:'فيصل', unit:'وحدة المعالجة 2', name:'الليلية', hours:'7م – 7ص', tasks:[
+    ['isolation','high','pending','عزل الضاغط ب للصيانة','الضاغط ب معزول للصيانة وتصريح العمل 2231 ما زال مفتوحاً. يُمنع تشغيله قبل إغلاق التصريح.',['إغلاق تصريح عمل الضاغط ب قبل أي تشغيل','مشرف الوردية','قبل التشغيل'],[[23,20,'الضاغط ب عزلناه للصيانة، والتصريح رقم 2231 للحين مفتوح'],[23,24,'محد يشغّل الضاغط ب قبل ما يتقفل التصريح']]],
+    ['alarm','medium','pending','إنذار ضغط عالٍ متكرر على الخط 4','تكرر إنذار الضغط العالي على الخط 4 ثلاث مرات، وتم إبلاغ الصيانة. يحتاج متابعة.',['متابعة سبب إنذار الخط 4 مع الصيانة','مشغّل الوحدة','بداية الوردية'],[[1,5,'إنذار ضغط عالي على الخط 4'],[1,40,'الإنذار رجع مرة ثالثة، بلغنا الصيانة']]],
+    ['maintenance','done','done','تغيير فلتر المضخة 2','تم تغيير فلتر المضخة 2 وعادت للخدمة.',null,[[3,40,'تم تغيير فلتر المضخة 2 ورجعت للخدمة']]]]}
+};
+function seed(lang){
+  const s = SEED[lang];
+  return {
+    example: true, pristine: true,
+    shift: { operator:s.op, unit:s.unit, name:s.name, hours:s.hours, started: at(19,0) },
+    open: [],
+    tasks: s.tasks.map(([category, severity, status, title, summary, fu, tx]) => ({
+      id:uid(), category, severity, status, title, summary,
+      followup: fu ? { action:fu[0], owner:fu[1], due:fu[2] } : null,
+      from: at(tx[0][0], tx[0][1]), to: at(tx[tx.length-1][0], tx[tx.length-1][1]),
+      tx: tx.map(([a,b,text]) => ({ t:at(a,b), text })) })),
+    report: null, archive: [], tab: 'radio', chat: []
+  };
+}
+function seedFull(lang){ const o = seed(lang); o.todo = todosFrom(o.tasks); return o; }
+function todosFrom(tasks){ return tasks.filter(t => t.followup && t.status !== 'done').map(t => ({ id:uid(), action:t.followup.action, owner:t.followup.owner, due:t.followup.due, done:false, src:t.id, carried:false })); }
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e){ S = null; }
+if (!S || !S.tasks) S = seedFull(LANG);
+S.tab = S.tab || 'radio';
+if (!S.todo) S.todo = todosFrom(S.tasks);
+if (!S.chat) S.chat = [];
+function save(){ if (CLOUD){ if (me) queueSync(); return; } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function touch(){ S.pristine = false; }
+/* ---------------- cloud mode: Supabase sign-in + database (only when config.js is present) ---------------- */
+const CFG = window.MUNAWIB_CONFIG || null;
+const CLOUD = !!(CFG && CFG.supabaseUrl && CFG.supabaseAnonKey);
+let sb = null, me = null, units = [], incoming = [], authOpen = false, syncT = null, syncing = Promise.resolve(), syncState = 'ok';
+let known = { shiftId:null, tasks:new Set(), todo:new Set() };
+const iso = (t) => t ? new Date(t).toISOString() : null;
+const ms = (s) => s ? new Date(s).getTime() : null;
+const unitName = (code) => { const u = units.find(x => x.code === code); return u ? (LANG === 'ar' ? u.name_ar : u.name_en) : code; };
+function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); }); }
+function must(r){ if (r && r.error) throw r.error; return r ? r.data : null; }
+function setSync(st){ syncState = st; const p = $('syncPill'); if (!p) return; p.hidden = !CLOUD || !me; p.textContent = st === 'busy' ? L().syncing : st === 'err' ? L().syncErr : L().synced; p.className = 'pill ' + (st === 'err' ? 'warn' : 'on'); }
+
+function rowShift(r){ return { id:r.id, operator:r.operator, unit:r.unit_label || unitName(r.unit_code), unitCode:r.unit_code, name:r.name, hours:r.hours, started:ms(r.started_at), printedAt:r.printed_at || undefined }; }
+function rowTask(r){ return { id:r.id, category:r.category, severity:r.severity, status:r.status, title:r.title, summary:r.summary, followup:r.followup, tx:r.tx || [], from:ms(r.from_at), to:ms(r.to_at), ai:r.ai }; }
+function rowTodo(r){ return { id:r.id, action:r.action, owner:r.owner_role || '', due:r.due || '', done:r.done, src:r.src_task, carried:r.carried }; }
+function rowEntry(r, tasks){
+  const report = Object.assign({}, r.report || {});
+  if (r.received_name){ report.receivedBy = r.received_name; report.receivedAt = report.receivedAt || ms(r.received_at); }
+  return { id:r.id, shift:rowShift(r), tasks, report, ended:ms(r.ended_at), example:r.is_example, lang:r.lang || LANG, mine:r.owner === me.id };
+}
+
+/* the AI goes through our own Edge Function, so the Anthropic key stays on the server */
+function cloudSample(){
+  const call = async (messages, opts) => {
+    const { data } = await sb.auth.getSession();
+    const token = data && data.session ? data.session.access_token : '';
+    const r = await fetch(CFG.supabaseUrl + '/functions/v1/' + (CFG.aiFunction || 'munawib-ai'), { method:'POST', signal: opts && opts.signal,
+      headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + token, apikey:CFG.supabaseAnonKey },
+      body: JSON.stringify({ messages, tier: opts && opts.modelTier === 'quick' ? 'quick' : 'default' }) });
+    if (r.status === 429) throw { code:'rate_limited' };
+    if (r.status === 404 || r.status === 401 || r.status === 500){ sample = null; aiState = 'local'; setAiPill(); }
+    if (!r.ok) throw { code:'ai_unavailable' };
+    const j = await r.json(); return j.text || '';
+  };
+  const f = async (input, opts) => { const msgs = typeof input === 'string' ? [{ role:'user', content:input }] : input; const text = await call(msgs, opts || {}); if (opts && opts.onText) opts.onText({ text }); return { text }; };
+  f.json = async (prompt, opts) => { const text = await call([{ role:'user', content:prompt }], opts || {}); const m = text.match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : text); };
+  f.cloud = true;
+  return f;
+}
+
+/* ---- sign-in screen ---- */
+let authMode = 'in', authMsg = '', authResolve = null;
+function renderAuth(){
+  const l = L(), box = $('authBox'); if (!box) return;
+  const email = h('input', { type:'email', id:'aEmail', autocomplete:'email', required:true, dir:'ltr' });
+  const pw = h('input', { type:'password', id:'aPw', autocomplete: authMode === 'in' ? 'current-password' : 'new-password', minlength:'8', required:true, dir:'ltr' });
+  const name = h('input', { id:'aName', maxlength:'60', autocomplete:'nickname', dir:'auto' });
+  const unit = h('select', { id:'aUnit' }, units.map(u => h('option', { value:u.code }, LANG === 'ar' ? u.name_ar : u.name_en)));
+  if (units.some(u => u.code === 'PU2')) unit.value = 'PU2';
+  const msg = h('p', { class:'auth-msg', role:'status' }, authMsg);
+  const btn = h('button', { class:'btn btn-red', type:'submit' }, authMode === 'in' ? l.signIn : l.signUp);
+  const form = h('form', { class:'auth-form' },
+    h('label', null, l.email, email), h('label', null, l.password, pw, authMode === 'up' ? h('small', null, l.pwHint) : null),
+    authMode === 'up' ? h('label', null, l.dispName, name) : null, authMode === 'up' ? h('label', null, l.unit, unit) : null, btn, msg,
+    h('button', { type:'button', class:'linkish', onclick: () => { authMode = authMode === 'in' ? 'up' : 'in'; authMsg = ''; renderAuth(); } }, authMode === 'in' ? l.toSignUp : l.toSignIn));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); btn.disabled = true; msg.textContent = l.authWait;
+    try {
+      if (authMode === 'in'){
+        const r = await sb.auth.signInWithPassword({ email: email.value.trim(), password: pw.value });
+        if (r.error) throw r.error;
+        if (authResolve) authResolve(r.data.session);
+      } else {
+        const r = await sb.auth.signUp({ email: email.value.trim(), password: pw.value, options:{ data:{ display_name: clamp(name.value.trim(), 60) || l.defOp, unit_code: unit.value } } });
+        if (r.error) throw r.error;
+        if (r.data.session){ if (authResolve) authResolve(r.data.session); }
+        else { authMode = 'in'; authMsg = l.authCheck; renderAuth(); }
+      }
+    } catch(err){ btn.disabled = false; msg.textContent = l.authErr + ((err && err.message) || err); }
+  });
+  box.replaceChildren(h('div', { class:'sec-title' }, l.authTitle), h('p', { class:'auth-sub' }, l.authSub), form);
+  setTimeout(() => { const f = $('aEmail'); if (f && !f.value) f.focus(); }, 0);
+}
+function askLogin(){
+  authOpen = true; document.body.classList.add('signed-out'); renderAuth();
+  return new Promise(res => { authResolve = (s) => { authOpen = false; authResolve = null; document.body.classList.remove('signed-out'); res(s); }; });
+}
+
+/* ---- load everything for the signed-in user ---- */
+async function cloudLoad(){
+  const myId = me.id;
+  const [act, arch, inc, count] = await Promise.all([
+    sb.from('shifts').select('*').eq('owner', myId).eq('closed', false).limit(1),
+    sb.from('shifts').select('*').not('printed_at', 'is', null).or('owner.eq.' + myId + ',received_by.eq.' + myId).order('ended_at', { ascending:true }).limit(40),
+    sb.from('shifts').select('*').neq('owner', myId).eq('unit_code', me.unit_code).is('received_by', null).not('report', 'is', null).not('ended_at', 'is', null).gte('ended_at', iso(Date.now() - 3 * 86400000)).order('ended_at', { ascending:false }).limit(5),
+    sb.from('shifts').select('id', { count:'exact', head:true }).eq('owner', myId)
+  ]);
+  const active = (must(act) || [])[0] || null, archRows = must(arch) || [], incRows = must(inc) || [];
+  if (count.error) throw count.error;
+  if (!active && !count.count && !incRows.length){
+    // first sign-in: start with the marked example shift so the account is not empty
+    S = seedFull(LANG); S.shift.id = uid(); S.shift.unitCode = me.unit_code; S.shift.unit = unitName(me.unit_code); S.shift.operator = me.display_name;
+    incoming = [];
+    known = { shiftId:null, tasks:new Set(), todo:new Set() };
+    await cloudSync(S); return;
+  }
+  const ids = [...new Set([active && active.id].concat(archRows.map(r => r.id), incRows.map(r => r.id)).filter(Boolean))];
+  const tasks = ids.length ? (must(await sb.from('tasks').select('*').in('shift_id', ids).order('position', { ascending:true })) || []) : [];
+  const tasksFor = (id) => tasks.filter(t => t.shift_id === id).map(rowTask);
+  let fq = sb.from('followups').select('*').eq('owner', myId);
+  fq = active ? fq.or('shift_id.eq.' + active.id + ',shift_id.is.null') : fq.is('shift_id', null);
+  const todo = (must(await fq.order('created_at', { ascending:true })) || []).map(rowTodo);
+  const report = active && active.report ? Object.assign({}, active.report, active.received_name ? { receivedBy:active.received_name } : {}) : null;
+  S = { example: !!(active && active.is_example), pristine:false, shift: active ? rowShift(active) : null, open: active ? (active.open_tx || []) : [],
+        tasks: active ? tasksFor(active.id) : [], todo, chat:[], report, archive: archRows.map(r => rowEntry(r, tasksFor(r.id))), tab:'radio', printed:null };
+  incoming = incRows.map(r => rowEntry(r, tasksFor(r.id)));
+  known = { shiftId: active ? active.id : null, tasks:new Set(S.tasks.map(t => t.id)), todo:new Set(todo.map(x => x.id)) };
+}
+async function withTasks(rows){
+  const tasks = must(await sb.from('tasks').select('*').in('shift_id', rows.map(r => r.id)).order('position', { ascending:true })) || [];
+  return rows.map(r => rowEntry(r, tasks.filter(t => t.shift_id === r.id).map(rowTask)));
+}
+
+/* ---- save: write-through to the database after each change ---- */
+async function cloudSync(st){
+  st = st || S;
+  if (!st.shift) return;
+  const sh = st.shift;
+  if (!sh.id) sh.id = uid();
+  if (known.shiftId !== sh.id) known = { shiftId:sh.id, tasks:new Set(), todo:new Set() };
+  setSync('busy');
+  const printed = !!(st.report && st.archive.some(a => a.ended === st.report.ended));
+  must(await sb.from('shifts').upsert({ id:sh.id, unit_code: sh.unitCode || me.unit_code, unit_label: clamp(sh.unit, 80), name: clamp(sh.name, 40), hours: clamp(sh.hours, 40),
+    operator: clamp(sh.operator, 60) || L().defOp, started_at: iso(sh.started) || iso(Date.now()), open_tx: st.open, report: st.report, ended_at: st.report ? iso(st.report.ended) : null,
+    printed_at: printed ? (sh.printedAt || (sh.printedAt = iso(Date.now()))) : null, closed:false, is_example: !!st.example, lang: LANG,
+    received_name: st.report && st.report.receivedBy ? clamp(st.report.receivedBy, 60) : null, updated_at: iso(Date.now()) }));
+  const tRows = st.tasks.map((t, i) => ({ id:t.id, shift_id:sh.id, position:i, category:t.category, severity:t.severity, status:t.status, title:clamp(t.title, 120) || '-', summary:clamp(t.summary, 600) || '-',
+    followup:t.followup || null, tx:t.tx || [], from_at:iso(t.from), to_at:iso(t.to), ai:!!t.ai }));
+  if (tRows.length) must(await sb.from('tasks').upsert(tRows));
+  const tGone = [...known.tasks].filter(id => !st.tasks.some(t => t.id === id));
+  if (tGone.length) must(await sb.from('tasks').delete().in('id', tGone));
+  const fRows = st.todo.map(x => ({ id:x.id, shift_id:sh.id, src_task:x.src || null, action:clamp(x.action, 200) || '-', owner_role:clamp(x.owner, 60), due:clamp(x.due, 60), done:!!x.done, carried:!!x.carried }));
+  if (fRows.length) must(await sb.from('followups').upsert(fRows));
+  const fGone = [...known.todo].filter(id => !st.todo.some(x => x.id === id));
+  if (fGone.length) must(await sb.from('followups').delete().in('id', fGone));
+  known = { shiftId:sh.id, tasks:new Set(st.tasks.map(t => t.id)), todo:new Set(st.todo.map(x => x.id)) };
+  setSync('ok');
+}
+function runSync(job){ syncing = syncing.then(job).catch(e => { console.error('sync failed', e); setSync('err'); clearTimeout(syncT); syncT = setTimeout(queueSync, 5000); }); return syncing; }
+function queueSync(){ clearTimeout(syncT); setSync('busy'); syncT = setTimeout(() => runSync(() => cloudSync(S)), 600); }
+/* before the app replaces the current shift (new shift / next shift): save it, then mark it closed */
+function cloudCloseShift(){
+  if (!CLOUD || !S.shift) return;
+  clearTimeout(syncT);
+  const snap = S, id = S.shift.id;
+  runSync(async () => { await cloudSync(snap); if (id) must(await sb.from('shifts').update({ closed:true }).eq('id', id)); known = { shiftId:null, tasks:new Set(), todo:new Set() }; });
+}
+async function cloudAck(entry){
+  try {
+    const n = must(await sb.rpc('acknowledge_shift', { p_shift: entry.id }));
+    incoming = incoming.filter(a => a.id !== entry.id);
+    entry.report.receivedBy = me.display_name; entry.report.receivedAt = Date.now();
+    if (!S.archive.some(a => a.id === entry.id)) S.archive.push(entry);
+    let fq = sb.from('followups').select('*').eq('owner', me.id).eq('carried', true);
+    fq = S.shift && S.shift.id ? fq.or('shift_id.eq.' + S.shift.id + ',shift_id.is.null') : fq.is('shift_id', null);
+    const rows = must(await fq) || [];
+    rows.forEach(r => { if (!S.todo.some(x => x.id === r.id)){ S.todo.push(rowTodo(r)); known.todo.add(r.id); } });
+    render(); showSlip(entry, false); toast(L().incDone(n || 0));
+    if (S.shift) queueSync();
+  } catch(e){ toast(L().incErr + ((e && e.message) || e)); }
+}
+function incomingBanner(sc){
+  if (!CLOUD) return;
+  incoming.forEach(a => sc.append(h('div', { class:'ask inc' }, h('b', null, L().incTitle), h('span', null, L().incText(a.shift.operator, a.shift.name, fmtTime(a.ended))),
+    h('div', { class:'inc-row' }, h('button', { class:'btn btn-ghost', onclick: () => showSlip(a, true) }, L().incView), h('button', { class:'btn btn-red', onclick: () => cloudAck(a) }, L().incAck)))));
+}
+async function cloudInit(){
+  if (!window.supabase) await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js');
+  sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+  units = must(await sb.from('units').select('*').order('code')) || [];
+  let { data } = await sb.auth.getSession();
+  let session = data && data.session;
+  if (!session) session = await askLogin();
+  const p = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+  me = must(p);
+  if (!me){ me = { id:session.user.id, display_name: L().defOp, unit_code:'PU2' }; must(await sb.from('profiles').insert(me)); }
+  sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') location.reload(); });
+  await cloudLoad();
+  if (!sample){ sample = cloudSample(); aiState = 'on'; }
+  const ub = $('userBtn'); ub.hidden = false;
+  ub.onclick = async () => { clearTimeout(syncT); try { await runSync(() => cloudSync(S)); } catch(_){} await sb.auth.signOut(); location.reload(); };
+  setSync('ok');
+}
+
+/* ---------------- AI (Claude via the sample capability) ---------------- */
+let sample = null, aiState = 'checking';
+function setAiPill(){
+  const p = $('aiPill');
+  p.textContent = aiState === 'on' ? L().aiOn : aiState === 'denied' ? L().aiDenied : aiState === 'local' ? L().aiLocal : L().aiChecking;
+  p.className = 'pill ' + (aiState === 'on' ? 'on' : 'warn');
+}
+(async () => {
+  try { sample = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch(e){ sample = null; }
+  aiState = sample ? 'on' : 'local'; setAiPill();
+})();
+function aiFailed(e){
+  if (e && e.code === 'not_granted'){ sample = null; aiState = 'denied'; setAiPill(); }
+  else if (e && e.code === 'rate_limited') toast(L().rateLimited);
+}
+const clamp = (s, n) => String(s || '').slice(0, n);
+const outLang = () => 'Write every text field in ' + L().langName + ', whatever language the input is in; keep equipment tags, numbers and permit IDs exactly as given.';
+
+async function summarizeTask(tx){
+  const lines = tx.map(x => '[' + fmtTime(x.t) + '] ' + x.text).join('\n');
+  if (sample){
+    const prompt = 'You are Munawib, a smart push-to-talk radio in an industrial plant control room. These are radio messages an operator said during ONE task (may be English, Gulf Arabic, or a mix):\n\n' + lines +
+      '\n\nSummarize this task for the shift handover log. ' + outLang() + ' Reply with only a JSON object:\n' +
+      '{"title":"short title, max 7 words","category":"one of: ' + CAT_KEYS.join(', ') + '","severity":"high | medium | low | done","status":"done | pending","summary":"one or two sentences keeping numbers and equipment names","followup":{"action":"required action","owner":"suggested owner","due":"due time if mentioned, else start of shift"} or null}\n' +
+      'Rules: high for any isolated equipment, open permit, leak or safety hazard. medium for a repeated alarm or a fault needing follow-up. done when the task is complete with nothing pending. Do not invent facts that are not in the messages.';
+    try {
+      const r = await sample.json(prompt, { modelTier:'quick' });
+      if (r && r.summary){
+        return { title:clamp(r.title,80) || catLabel('other'), category: CAT_KEYS.includes(r.category) ? r.category : 'other',
+          severity: T.en.sev[r.severity] ? r.severity : 'low', status: r.status === 'done' ? 'done' : 'pending',
+          summary: clamp(r.summary,400),
+          followup: r.followup && r.followup.action ? { action:clamp(r.followup.action,160), owner:clamp(r.followup.owner,60)||L().nextOp, due:clamp(r.followup.due,60)||L().startOfShift } : null, ai:true };
+      }
+    } catch(e){ aiFailed(e); }
+  }
+  return localSummary(tx);
+}
+
+/* rule-based fallback (Arabic + English keywords) so the demo works offline */
+function localSummary(tx){
+  const all = tx.map(x => x.text).join(LANG === 'ar' ? '، ' : '; ');
+  const has = (re) => re.test(all);
+  let category = 'other', severity = 'low';
+  if (has(/تسرب|تسريب|تهريب|leak/i)){ category = 'leak'; severity = 'high'; }
+  else if (has(/عزل|معزول|عزلنا|isolat|lock ?out|LOTO/i)){ category = 'isolation'; severity = 'high'; }
+  else if (has(/تصريح|permit|PTW/i)){ category = 'permit'; severity = 'medium'; }
+  else if (has(/إنذار|انذار|alarm|trip/i)){ category = 'alarm'; severity = 'medium'; }
+  else if (has(/حريق|غاز|إصابة|اصابة|fire|gas|injur|H2S/i)){ category = 'safety'; severity = 'high'; }
+  else if (has(/صيانة|فلتر|عطل|صوت غريب|maint|filter|fault|noise|vibration/i)){ category = 'maintenance'; severity = 'medium'; }
+  else if (has(/شغلنا|تشغيل|وقفنا|ايقاف|إيقاف|start|stop|shut ?down/i)){ category = 'operations'; }
+  const closed = has(/انقفل|أغلق|اغلق|سكّرنا|سكرنا|خلص|خلصت|(^|\s)تم|رجعت للخدمة|عادت للخدمة|\bdone\b|\bclosed\b|finished|completed|back in service|back online/i);
+  const stillOpen = has(/مفتوح|للحين|نبي|نحتاج|يحتاج|الصبح|بكرة|متابعة|still open|\bneed|pending|tomorrow|morning|follow ?up/i);
+  const done = closed && !stillOpen;
+  if (done) severity = 'done';
+  const title = clamp(tx[0].text.split(/[،,.;]/)[0], 60);
+  return { title, category, severity, status: done ? 'done' : 'pending', summary: clamp(all, 400),
+    followup: done ? null : { action: L().followPrefix + clamp(title, 60), owner:L().nextOp, due:L().startOfShift }, ai:false };
+}
+
+async function buildReport(){
+  const tasks = S.tasks;
+  if (sample && tasks.length){
+    const data = tasks.map((t,i) => (i+1) + ') [' + fmtTime(t.from) + '] ' + t.category + ' | ' + t.severity + ' | ' + t.status + ' | ' + t.title + ': ' + t.summary + (t.followup ? ' | follow-up: ' + t.followup.action + ' (' + t.followup.owner + ', ' + t.followup.due + ')' : '')).join('\n');
+    const prompt = 'You are Munawib. Write a simple shift handover report for the incoming operator in an industrial control room.\nUnit: ' + S.shift.unit + '. Shift: ' + S.shift.name + '. Outgoing operator: ' + S.shift.operator + '.\nTasks this shift:\n' + data +
+      '\n\n' + outLang() + ' Reply with only a JSON object:\n{"overview":"two-sentence summary starting with the most serious item","attention":[{"text":"hazard or item needing attention, including what the incoming operator must NOT do","severity":"high | medium"}],"pending":[{"action":"","owner":"","due":""}],"done":["completed item"],"unitStatus":"unit status in one sentence","questions":["one or two questions about important info not mentioned, e.g. work permits, isolated equipment, safety status"]}\nOrder attention from most serious. Do not invent facts.';
+    try {
+      const r = await sample.json(prompt, { modelTier:'default' });
+      if (r && r.overview){
+        const arr = (a) => Array.isArray(a) ? a : [];
+        return { overview:clamp(r.overview,500),
+          attention: arr(r.attention).slice(0,8).map(x => ({ text:clamp(x.text||x,240), severity: x.severity==='high'?'high':'medium' })),
+          pending: arr(r.pending).slice(0,8).map(x => ({ action:clamp(x.action,160), owner:clamp(x.owner,60), due:clamp(x.due,60) })).filter(x => x.action),
+          done: arr(r.done).slice(0,10).map(x => clamp(x,200)), unitStatus: clamp(r.unitStatus,240) || L().noChange,
+          questions: arr(r.questions).slice(0,3).map(x => clamp(x,200)), ai:true, lang:LANG };
+      }
+    } catch(e){ aiFailed(e); }
+  }
+  return localReport(tasks);
+}
+function localReport(tasks){
+  const hot = tasks.filter(t => t.severity === 'high' || t.severity === 'medium').sort((a,b) => (a.severity==='high'?0:1) - (b.severity==='high'?0:1));
+  const done = tasks.filter(t => t.status === 'done');
+  const pending = tasks.filter(t => t.followup && t.status !== 'done').map(t => t.followup);
+  const txt = tasks.map(t => t.summary + ' ' + t.title + ' ' + t.category).join(' ');
+  const qs = [/تصريح|permit/i.test(txt) ? L().qPermit2 : L().qPermit];
+  if (!/عزل|معزول|isolat/i.test(txt)) qs.push(L().qIso);
+  const overview = tasks.length ? (hot.length ? L().hazardsN(hot.length, hot[0].title) : L().noHazards) + L().doneOf(done.length, tasks.length) : L().noneLogged;
+  return { overview, attention: hot.map(t => ({ text:t.summary, severity:t.severity })), pending, done: done.map(t => t.summary), unitStatus:L().noChange, questions: qs.slice(0,2), ai:false, lang:LANG };
+}
+
+async function answerQuestion(q){
+  const ctx = [];
+  const add = (label, tasks) => tasks.forEach(t => ctx.push(label + ' [' + fmtTime(t.from) + '] ' + t.title + ': ' + t.summary + ' | msgs: ' + t.tx.map(x => x.text).join(' / ')));
+  add('Current shift', S.tasks);
+  S.archive.slice(-5).forEach(a => add('Archive ' + new Date(a.ended).toISOString().slice(0,10) + ' ' + a.shift.name, a.tasks));
+  if (sample){
+    try {
+      const { text } = await sample('You are Munawib. Answer the incoming operator\'s question briefly (2-3 sentences) in ' + L().langName + ', using ONLY the shift log below. If nothing is found, say so clearly.\n\nLog:\n' + clamp(ctx.join('\n'), 20000) + '\n\nQuestion: ' + q, { modelTier:'quick', cache:false });
+      return text;
+    } catch(e){ aiFailed(e); }
+  }
+  const words = q.toLowerCase().replace(/[؟?،,.]/g,' ').split(/\s+/).filter(w => w.length > 1 && !T.en.stop.includes(w) && !T.ar.stop.includes(w));
+  const hits = ctx.filter(c => { const lc = c.toLowerCase(); return words.some(w => lc.includes(w) || lc.includes(w.replace(/^ال/,''))); });
+  return hits.length ? hits.slice(0,3).map(c => '• ' + c.split(' | msgs:')[0]).join('\n') : L().noRecord;
+}
+
+/* ---------------- speech: push-to-talk ---------------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let micOK = !!SR, rec = null, recording = false, finalText = '', interim = '';
+function setMicPill(){ const p = $('micPill'); p.textContent = micOK ? L().micOn : L().micOff; p.className = 'pill ' + (micOK ? 'on' : 'warn'); }
+
+let actx;
+function chirp(up){
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'square'; o.frequency.value = up ? 1400 : 900;
+    g.gain.setValueAtTime(.04, actx.currentTime); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + .09);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + .1);
+  } catch(e){}
+}
+function lcd(text, live){ const l = $('lcdLine'); l.textContent = text; l.classList.toggle('live', !!live); }
+function idleLcd(){
+  if (busy) return;
+  if (!S.shift) return lcd(L().lcdStart);
+  if (S.report) return lcd(L().lcdEnded);
+  lcd(S.open.length ? L().lcdOpen(S.open.length) : L().lcdIdle);
+}
+function setPtt(on){ const b = document.querySelector('.ptt'); if (b){ b.classList.toggle('rec', on); b.lastChild.textContent = on ? L().sending : L().ptt; } }
+
+function startTalk(){
+  if (recording || !S.shift || S.report) return;
+  recording = true; finalText = ''; interim = '';
+  chirp(true); $('led').className = 'led tx'; setPtt(true); lcd(L().capturing, true);
+  if (!micOK) return;
+  try {
+    rec = new SR();
+    rec.lang = L().speech; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = (ev) => {
+      interim = ''; let fin = '';
+      for (let i = 0; i < ev.results.length; i++){ const r = ev.results[i]; if (r.isFinal) fin += r[0].transcript + ' '; else interim += r[0].transcript; }
+      finalText = fin; lcd((finalText + interim).trim() || L().capturing, true);
+    };
+    rec.onerror = (ev) => {
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture'){
+        micOK = false; setMicPill(); toast(L().micDenied); renderBottom();
+        const inp = $('typeIn'); if (inp) inp.focus();
+      }
+    };
+    rec.onend = () => { if (!recording) commitSpeech(); };
+    rec.start();
+  } catch(e){ micOK = false; setMicPill(); }
+}
+function stopTalk(){
+  if (!recording) return;
+  recording = false; chirp(false); $('led').className = 'led'; setPtt(false);
+  if (rec && micOK){ try { rec.stop(); } catch(e){ commitSpeech(); } }
+  else { idleLcd(); const inp = $('typeIn'); if (inp){ inp.focus(); toast(L().typeHint); } }
+}
+function commitSpeech(){
+  const t = (finalText + ' ' + interim).trim(); rec = null;
+  if (t) addTx(t); else { idleLcd(); toast(L().noSpeech); }
+}
+function addTx(text){
+  text = clamp(text.trim(), 500); if (!text) return;
+  touch(); S.open.push({ t: Date.now(), text });
+  save(); lcd(L().captured + text); render();
+}
+
+/* ---------------- actions ---------------- */
+let busy = false;
+function setBusy(b, msg){ busy = b; $('led').className = b ? 'led busy' : 'led'; if (msg) lcd(msg, b); }
+async function endTask(){
+  if (!S.open.length || busy) return;
+  const tx = S.open.slice();
+  setBusy(true, L().summarizing); render();
+  const r = await summarizeTask(tx);
+  const task = Object.assign({ id:uid(), from: tx[0].t, to: tx[tx.length-1].t, tx }, r);
+  S.tasks.push(task);
+  S.todo.push(...todosFrom([task]));
+  S.open = []; touch(); save(); setBusy(false); idleLcd(); render();
+  toast(L().taskDone);
+}
+async function endShift(){
+  if (busy) return;
+  if (S.open.length) await endTask();
+  touch(); setBusy(true, L().building); S.tab = 'report'; render();
+  S.report = await buildReport(); S.report.ended = Date.now();
+  S.report.pending = S.todo.filter(x => !x.done).map(x => ({ action:x.action, owner:x.owner, due:x.due }));
+  save(); setBusy(false); idleLcd(); render();
+}
+function printArchive(){
+  if (!S.report) return;
+  const entry = { id:uid(), shift:S.shift, tasks:S.tasks, report:S.report, ended:S.report.ended, example:!!S.example, lang:S.report.lang || LANG };
+  if (!S.archive.some(a => a.ended === entry.ended)) S.archive.push(entry);
+  S.printed = entry.id; touch(); save();
+  showSlip(entry, true); render();
+  toast(L().printed);
+}
+function newShift(){ cloudCloseShift(); S = { example:false, pristine:false, shift:null, open:[], tasks:[], todo:[], chat:[], report:null, archive: S.archive, tab:'radio' }; save(); render(); idleLcd(); renderSlipEmpty(); }
+function acknowledge(name){
+  if (!S.report || !name) return;
+  S.report.receivedBy = name; S.report.receivedAt = Date.now();
+  let entry = S.archive.find(a => a.ended === S.report.ended);
+  if (!entry){ printArchive(); entry = S.archive.find(a => a.ended === S.report.ended); }
+  if (entry){ entry.report = S.report; showSlip(entry, false); }
+  save(); render();
+}
+function startNext(){
+  cloudCloseShift();
+  const prev = S.shift, rcv = S.report && S.report.receivedBy;
+  const idx = L().shifts.findIndex(x => x[0] === prev.name);
+  const [name, hours] = L().shifts[idx === 0 ? 1 : 0];
+  const carry = S.todo.filter(x => !x.done).map(x => Object.assign({}, x, { id:uid(), carried:true }));
+  S = { example:false, pristine:false, shift:{ id: CLOUD ? uid() : undefined, unitCode: prev.unitCode, operator: rcv || L().defOp, unit: prev.unit, name, hours, started: Date.now() }, open:[], tasks:[], todo:carry, chat:[], report:null, archive:S.archive, tab:'radio' };
+  save(); render(); idleLcd(); renderSlipEmpty();
+}
+function resumeReport(){ S.report = null; save(); S.tab = 'radio'; idleLcd(); render(); }
+
+/* ---------------- render ---------------- */
+function card(sev, head, time, body, fu){
+  return h('div', { class:'card sev-' + sev + (sev==='high'?' hot':'') },
+    h('div', { class:'strip' }),
+    h('div', { class:'c' },
+      head ? h('div', { class:'tl' }, h('b', null, head), time ? h('span', null, time) : null) : null,
+      body, fu || null));
+}
+function taskCard(t, canDel){
+  const c = card(t.severity, catLabel(t.category) + ' · ' + sevLabel(t.severity), fmtTime(t.from),
+    h('p', null, h('strong', null, t.title + ': '), t.summary),
+    t.followup && t.status !== 'done' ? h('div', { class:'fu' }, h('span', null, '↩ ' + t.followup.action), h('span', null, '· ' + t.followup.owner + ' · ' + t.followup.due)) : null);
+  if (canDel){ const tl = c.querySelector('.tl'); tl.append(h('button', { class:'ib' + (delArm === t.id ? ' danger' : ''), 'aria-label':L().del, title:L().del, onclick: () => deleteTask(t.id) }, delArm === t.id ? L().confirmDel : '✕')); }
+  return c;
+}
+function renderRadio(sc){
+  if (!S.shift){
+    incomingBanner(sc);
+    const unit = h('input', { id:'fUnit', value: CLOUD && me ? unitName(me.unit_code) : L().defUnit, disabled: CLOUD || null, title: CLOUD ? L().unitFixed : null }), op = h('input', { id:'fOp', value: CLOUD && me ? me.display_name : '', placeholder:L().yourName });
+    const sh = h('select', { id:'fShift' }, L().shifts.map((s,i) => h('option', { value:String(i) }, s[0] + ' · ' + s[1])));
+    sc.append(h('div', { class:'setup' },
+      h('div', { class:'sec-title' }, L().newShiftTitle),
+      h('label', null, L().operator, op), h('label', null, L().unit, unit), h('label', null, L().shiftLbl, sh),
+      h('button', { class:'btn btn-red', onclick: () => {
+        const [name, hours] = L().shifts[+sh.value];
+        S.shift = { operator: clamp(op.value.trim(), 60) || L().defOp, unit: unit.value.trim() || L().defUnit, name, hours, started: Date.now() };
+        if (CLOUD && me){ S.shift.id = uid(); S.shift.unitCode = me.unit_code; }
+        save(); idleLcd(); render();
+      } }, L().startShift)));
+    return;
+  }
+  incomingBanner(sc);
+  if (S.example) sc.append(h('div', { class:'banner' }, L().exampleBanner, h('button', { onclick:newShift }, L().exampleBtn), '.'));
+  if (S.report){
+    sc.append(h('div', { class:'ask ok' }, h('b', null, L().endedBanner), L().endedBanner2),
+      h('button', { class:'btn btn-ghost', onclick:resumeReport }, L().backToShift));
+  } else {
+    const open = h('div', { class:'open' }, h('div', { class:'sec-title' }, L().currentTask, h('small', null, S.open.length ? L().msgs(S.open.length) : L().noMsgs)));
+    if (!S.open.length) open.append(h('div', { class:'empty' }, L().openEmpty));
+    S.open.forEach((x, i) => {
+      if (editing === i){
+        const inp = h('input', { id:'editTx', value:x.text, dir:'auto', 'aria-label':L().edit });
+        const ok = () => { const v = inp.value.trim(); if (v) x.text = clamp(v, 500); else S.open.splice(i, 1); editing = -1; save(); render(); };
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); if (e.key === 'Escape'){ editing = -1; render(); } });
+        open.append(h('div', { class:'tx' }, inp, h('button', { class:'btn btn-lcd', style:'min-height:38px', onclick:ok }, L().save)));
+        setTimeout(() => inp.focus(), 0);
+      } else {
+        open.append(h('div', { class:'tx' }, h('time', null, fmtTime(x.t)), h('span', { dir:'auto' }, x.text),
+          h('span', { class:'tx-tools' },
+            h('button', { class:'ib', 'aria-label':L().edit, title:L().edit, onclick: () => { editing = i; render(); } }, '✎'),
+            h('button', { class:'ib', 'aria-label':L().del, title:L().del, onclick: () => { S.open.splice(i, 1); save(); render(); idleLcd(); } }, '✕'))));
+      }
+    });
+    if (S.open.length) open.append(h('button', { class:'btn btn-lcd', onclick:endTask, disabled: busy || null }, busy ? L().summarizingBtn : L().endTask));
+    sc.append(open);
+  }
+  sc.append(h('div', { class:'sec-title' }, L().captured2, h('small', null, L().tasksN(S.tasks.length))));
+  if (!S.tasks.length) sc.append(h('div', { class:'empty' }, L().noTasks));
+  S.tasks.slice().reverse().forEach(t => sc.append(taskCard(t, !S.report)));
+}
+let editing = -1, delArm = null;
+function deleteTask(id){
+  if (delArm !== id){ delArm = id; render(); return; }
+  delArm = null; S.tasks = S.tasks.filter(t => t.id !== id); S.todo = S.todo.filter(x => x.src !== id || x.carried); touch(); save(); render();
+}
+function renderTasks(sc){
+  const open = S.todo.filter(x => !x.done).length;
+  sc.append(h('div', { class:'sec-title' }, L().tasksTitle, h('small', null, S.shift ? S.shift.unit : '')));
+  sc.append(h('div', { class:'meter' }, h('span', null, L().openLbl), h('b', null, L().openOf(open, S.todo.length))));
+  if (!S.todo.length) sc.append(h('div', { class:'empty' }, L().tasksEmpty));
+  S.todo.slice().sort((a,b) => (a.done - b.done)).forEach(x => {
+    const cb = h('input', { type:'checkbox', id:'td-' + x.id, checked: x.done || null });
+    cb.addEventListener('change', () => { x.done = cb.checked; touch(); save(); render(); });
+    sc.append(h('div', { class:'todo' + (x.done ? ' done' : '') }, cb,
+      h('label', { for:'td-' + x.id }, h('b', null, x.action), h('span', null, h('span', null, x.owner), h('span', null, '· ' + x.due), x.carried ? h('em', null, L().carried) : null)),
+      h('button', { class:'ib', 'aria-label':L().del, title:L().del, onclick: () => { S.todo = S.todo.filter(y => y !== x); save(); render(); } }, '✕')));
+  });
+  if (S.shift){
+    const a = h('input', { id:'tdA', placeholder:L().addPh, dir:'auto', 'aria-label':L().addPh }), o = h('input', { id:'tdO', placeholder:L().ownerPh, 'aria-label':L().ownerPh, style:'flex:1 1 90px' }), d = h('input', { id:'tdD', placeholder:L().duePh, 'aria-label':L().duePh, style:'flex:1 1 90px' });
+    const add = () => { if (!a.value.trim()) return a.focus(); S.todo.push({ id:uid(), action:clamp(a.value.trim(),160), owner:clamp(o.value.trim(),60) || L().defaultOwner, due:clamp(d.value.trim(),60) || L().startOfShift, done:false, src:null, carried:false }); touch(); save(); render(); };
+    a.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+    sc.append(h('div', { class:'add' }, a, o, d, h('button', { class:'btn btn-red', onclick:add }, L().add)));
+  }
+}
+function reportView(r, shift, sc){
+  sc.append(h('div', { class:'sec-title' }, L().reportTitle, h('small', null, shift.unit + ' · ' + shift.name)));
+  sc.append(h('div', { class:'overview' }, h('b', null, L().overview), r.overview));
+  if (r.attention.length){
+    sc.append(h('div', { class:'sec-title h-red' }, L().attention));
+    r.attention.forEach(a => sc.append(card(a.severity, sevLabel(a.severity), null, h('p', null, a.text))));
+  }
+  if (r.pending.length){
+    sc.append(h('div', { class:'sec-title h-amber' }, L().pending));
+    r.pending.forEach(p => sc.append(card('medium', null, null, h('p', null, p.action), h('div', { class:'fu' }, h('span', null, p.owner + ' · ' + p.due)))));
+  }
+  if (r.done.length){
+    sc.append(h('div', { class:'sec-title h-green' }, L().doneSec));
+    r.done.forEach(d => sc.append(card('done', null, null, h('p', null, d))));
+  }
+  sc.append(h('div', { class:'sec-title h-grey' }, L().unitStatus), h('div', { class:'card' }, h('div', { class:'c' }, h('p', null, r.unitStatus))));
+  (r.questions || []).forEach(q => sc.append(h('div', { class:'ask' }, h('b', null, L().asks), q)));
+}
+function qaBox_unused(sc){
+  const ans = h('div', { 'aria-live':'polite' });
+  const inp = h('input', { id:'qaIn', placeholder:L().askPh, 'aria-label':L().askTitle, dir:'auto' });
+  const go = async () => {
+    const q = inp.value.trim() || L().askDef;
+    ans.replaceChildren(h('div', { class:'think' }, L().searching));
+    const a = await answerQuestion(q);
+    ans.replaceChildren(h('div', { class:'answer' }, h('b', null, L().bot), a));
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  sc.append(h('div', { class:'sec-title' }, L().askTitle, h('small', null, L().askSub)), h('div', { class:'qa' }, inp, h('button', { class:'btn btn-red', onclick:go }, L().askBtn)), ans);
+}
+function renderReport(sc){
+  if (busy && !S.report){ sc.append(h('div', { class:'think' }, L().buildingNow)); return; }
+  if (!S.report){
+    sc.append(h('div', { class:'empty' }, L().reportEmpty));
+    if (S.shift) sc.append(h('button', { class:'btn btn-red', onclick:endShift }, L().endShift));
+    return;
+  }
+  reportView(S.report, S.shift, sc);
+  const archived = S.archive.some(a => a.ended === S.report.ended);
+  sc.append(h('button', { class:'btn btn-red', onclick:printArchive }, L().printArchive));
+  const rv = h('div', { class:'recv' }, h('div', { class:'sec-title' }, L().recvTitle));
+  if (S.report.receivedBy){
+    rv.append(h('div', { class:'ask ok' }, h('b', null, '✓ '), L().receivedBy(S.report.receivedBy, fmtTime(S.report.receivedAt))),
+      h('button', { class:'btn btn-red', onclick:startNext }, L().startNext));
+  } else {
+    const n = h('input', { id:'rcvName', placeholder:L().recvPh, 'aria-label':L().recvPh, class:'', style:'flex:1;min-width:0;background:var(--char);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:0 12px;min-height:44px' });
+    const go = () => { if (!n.value.trim()) return n.focus(); acknowledge(clamp(n.value.trim(), 60)); };
+    n.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    if (!archived) rv.append(h('div', { class:'hint', style:'text-align:start' }, L().recvNeedPrint));
+    rv.append(h('div', { class:'add' }, n, h('button', { class:'btn btn-ghost', onclick:go }, L().recvBtn)));
+  }
+  sc.append(rv);
+}
+function renderArchive(sc){
+  sc.append(h('div', { class:'sec-title' }, L().archTitle, h('small', null, L().reportsN(S.archive.length))));
+  if (!S.archive.length) sc.append(h('div', { class:'empty' }, L().archEmpty));
+  S.archive.slice().reverse().forEach(a => sc.append(h('button', { class:'arch', onclick: () => showSlip(a, true) },
+    h('b', null, a.shift.unit + ' · ' + L().shiftWord + a.shift.name + (a.example ? L().exampleTag : '')),
+    h('span', null, fmtDate(a.ended) + ' · ' + a.shift.operator + (a.report.receivedBy ? ' → ' + a.report.receivedBy : '') + ' · ' + L().tasksN(a.tasks.length) + ' · ' + L().viewSlip))));
+}
+/* ---------------- assistant ---------------- */
+let chatBusy = false, chatCtl = null;
+function logContext(){
+  const out = [];
+  if (S.shift) out.push('CURRENT SHIFT: ' + S.shift.unit + ', ' + S.shift.name + ' (' + S.shift.hours + '), operator ' + S.shift.operator + '. Now: ' + fmtTime(Date.now()) + '.');
+  S.tasks.forEach(t => out.push('- task [' + fmtTime(t.from) + '] ' + t.category + '/' + t.severity + '/' + t.status + ': ' + t.title + '. ' + t.summary + ' | radio: ' + t.tx.map(x => x.text).join(' / ')));
+  if (S.open.length) out.push('- task in progress (not yet summarized): ' + S.open.map(x => '[' + fmtTime(x.t) + '] ' + x.text).join(' / '));
+  out.push('FOLLOW-UP TASKS:'); S.todo.forEach(x => out.push('- id=' + x.id + ' [' + (x.done ? 'done' : 'open') + (x.carried ? ', carried from previous shift' : '') + '] ' + x.action + ' | ' + x.owner + ' | ' + x.due));
+  if (S.report) out.push('HANDOVER REPORT: ' + S.report.overview + (S.report.receivedBy ? ' Received by ' + S.report.receivedBy + '.' : ''));
+  S.archive.slice(-5).forEach(a => { out.push('ARCHIVED SHIFT ' + new Date(a.ended).toISOString().slice(0,10) + ' ' + a.shift.unit + ' ' + a.shift.name + ', ' + a.shift.operator + ': ' + a.report.overview); a.tasks.forEach(t => out.push('  - ' + t.title + ': ' + t.summary)); });
+  return clamp(out.join('\n'), 30000);
+}
+function localAssist(q){
+  const l = L(), lq = q.toLowerCase();
+  const open = S.todo.filter(x => !x.done);
+  const hot = S.tasks.filter(t => t.severity === 'high' || t.severity === 'medium');
+  if (/pending|open task|todo|left|follow|معل|متابع|مهام|باقي|الباقي/.test(lq))
+    return open.length ? l.pendingHdr + '\n' + open.map(x => '• ' + x.action + ' (' + x.owner + ', ' + x.due + ')').join('\n') : l.noPending;
+  if (/hazard|danger|risk|safety|attention|خطر|انتباه|سلامة|أعرف|اعرف/.test(lq))
+    return hot.length ? l.hazardsHdr + '\n' + hot.map(t => '• [' + sevLabel(t.severity) + '] ' + t.summary).join('\n') : l.noHazShort;
+  if (/handover|brief|summar|lines|تسليم|ملخص|خلاصة|أسطر|اسطر|سلّم|سلم/.test(lq)){
+    const r = localReport(S.tasks);
+    return l.briefHdr + '\n' + [r.overview].concat(open.slice(0,2).map(x => '• ' + x.action)).join('\n');
+  }
+  if (/permit|ptw|تصريح|تصاريح/.test(lq)){
+    const p = S.tasks.filter(t => /تصريح|permit/i.test(t.summary + t.title));
+    return p.length ? l.permitsHdr + '\n' + p.map(t => '• ' + t.summary).join('\n') : l.noPermits;
+  }
+  return fallbackSearch(q);
+}
+function fallbackSearch(q){
+  const ctx = [];
+  const add = (tasks) => tasks.forEach(t => ctx.push('[' + fmtTime(t.from) + '] ' + t.title + ': ' + t.summary + ' | ' + t.tx.map(x => x.text).join(' / ')));
+  add(S.tasks); S.archive.slice(-5).forEach(a => add(a.tasks));
+  const words = q.toLowerCase().replace(/[؟?،,.]/g,' ').split(/\s+/).filter(w => w.length > 1 && !T.en.stop.includes(w) && !T.ar.stop.includes(w));
+  const hits = [...new Set(ctx.filter(c => { const lc = c.toLowerCase(); return words.some(w => lc.includes(w) || lc.includes(w.replace(/^ال/,''))); }).map(c => c.split(' | ')[0]))];
+  return hits.length ? hits.slice(0,3).map(c => '• ' + c).join('\n') : L().noRecord;
+}
+/* ---------------- assistant as an agent: instructions + knowledge + tools ---------------- */
+let brainOpen = false;
+const AGENT_TOOLS = 'TOOLS you may call (only when the operator clearly asks you to change the follow-up list):\n' +
+  '- add_followup {"action": "what must be done", "owner": "who (optional)", "due": "when (optional)"}\n' +
+  '- complete_followup {"id": "id of an OPEN follow-up from the list"}\n' +
+  'Reading the log needs no tool.';
+function findTodo(text){
+  const words = String(text).toLowerCase().replace(/[؟?،,.:]/g,' ').split(/\s+/).filter(w => w.length > 1 && !T.en.stop.includes(w) && !T.ar.stop.includes(w));
+  let best = null, score = 0;
+  S.todo.filter(x => !x.done).forEach(x => { const a = x.action.toLowerCase(); const s = words.filter(w => a.includes(w) || a.includes(w.replace(/^ال/,''))).length; if (s > score){ score = s; best = x; } });
+  return best;
+}
+function runActions(actions){
+  const done = [];
+  (Array.isArray(actions) ? actions : []).slice(0, 5).forEach(a => {
+    if (!a || typeof a !== 'object') return;
+    const args = a.args || a.input || a;
+    if (a.tool === 'add_followup' || a.type === 'add_followup'){
+      if (!S.shift){ done.push(L().actNoShift); return; }
+      const action = clamp(String(args.action || '').trim(), 160); if (!action) return;
+      S.todo.push({ id:uid(), action, owner: clamp(args.owner, 60) || L().defaultOwner, due: clamp(args.due, 60) || L().startOfShift, done:false, src:null, carried:false });
+      done.push(L().actAdded(action));
+    } else if (a.tool === 'complete_followup' || a.type === 'complete_followup'){
+      const x = S.todo.find(y => y.id === args.id && !y.done) || (args.text ? findTodo(args.text) : null);
+      if (!x){ done.push(L().actNotFound); return; }
+      x.done = true; done.push(L().actDone(x.action));
+    }
+  });
+  if (done.length){ touch(); }
+  return done;
+}
+function localAgent(q){
+  const l = L(), tryRe = (re) => { for (const k of ['en','ar']){ const m = q.match(T[k][re]); if (m) return m[1].trim(); } return null; };
+  const add = tryRe('agentAddRe');
+  if (add) return { reply:'', actions:[{ tool:'add_followup', args:{ action:add } }] };
+  const fin = tryRe('agentDoneRe');
+  if (fin && S.todo.some(x => !x.done)){ const x = findTodo(fin); return { reply:'', actions:[{ tool:'complete_followup', args: x ? { id:x.id } : { id:'' } }] }; }
+  return { reply: localAssist(q), actions:[] };
+}
+function engineLabel(){ return !sample ? L().engLocal : (CLOUD && sample.cloud) ? L().engCloud : L().engClaude; }
+function brainPanel(){
+  const l = L(), sec = (title, ...kids) => h('div', { class:'brain-sec' }, h('b', null, title), ...kids);
+  return h('div', { class:'brain', id:'brainPanel' },
+    h('div', { class:'sec-title' }, l.brainTitle),
+    sec(l.brainRulesH, h('ul', null, l.brainRules.map(r => h('li', null, r)))),
+    sec(l.brainKnowH, h('p', null, l.brainKnow(S.tasks.length, S.todo.length, S.archive.length))),
+    sec(l.brainToolsH, h('ul', null, l.brainTools.map(([n, d]) => h('li', null, h('code', null, n), ' ', d)))),
+    sec(l.brainEngineH, h('p', null, engineLabel())));
+}
+async function askAssistant(q){
+  q = clamp(q.trim(), 1000); if (!q || chatBusy) return;
+  S.chat.push({ role:'user', text:q });
+  const bot = { role:'bot', text:'' }; S.chat.push(bot);
+  chatBusy = true; save(); render();
+  let out = null;
+  if (sample){
+    const history = S.chat.slice(0,-2).slice(-10).filter(m => m.text).map(m => (m.role === 'user' ? 'OPERATOR: ' : 'MUNAWIB: ') + m.text).join('\n');
+    const prompt = 'You are Munawib, the AI assistant built into a smart push-to-talk radio for industrial control-room operators. Answer the operator in ' + L().langName + ', briefly (max 5 short lines, bullets fine), using ONLY the shift log below. Put safety-critical facts first (isolations, open permits, leaks). If the log does not contain the answer, say so plainly and suggest asking the previous operator. Never give operating instructions beyond what the log says.\n\n' + AGENT_TOOLS +
+      '\n\nSHIFT LOG:\n' + logContext() + (history ? '\n\nCONVERSATION SO FAR:\n' + history : '') + '\n\nOPERATOR NOW: ' + q +
+      '\n\nReply with only a JSON object: {"reply":"your answer to the operator","actions":[{"tool":"add_followup","args":{"action":"","owner":"","due":""}} or {"tool":"complete_followup","args":{"id":""}}]}. Use an empty actions array unless the operator asked you to add or close a follow-up. ' + outLang();
+    chatCtl = new AbortController();
+    try {
+      const r = await sample.json(prompt, { modelTier:'quick', signal:chatCtl.signal });
+      if (r && (r.reply || (r.actions && r.actions.length))) out = { reply: clamp(r.reply, 2000), actions: r.actions };
+    } catch(e){ aiFailed(e); }
+  } else await new Promise(r => setTimeout(r, 350));
+  if (!out) out = localAgent(q);
+  const acts = runActions(out.actions);
+  bot.text = out.reply || (acts.length ? '' : L().noRecord);
+  if (acts.length) bot.acts = acts;
+  chatBusy = false; save(); render();
+}
+function renderAssist(sc){
+  const bb = h('button', { class:'brain-btn', 'aria-expanded':String(brainOpen), 'aria-controls':'brainPanel', onclick: () => { brainOpen = !brainOpen; render(); } }, '🧠 ' + L().brainBtn);
+  sc.append(h('div', { class:'sec-title' }, L().assistTitle, h('small', null, L().assistSub), bb));
+  if (brainOpen) sc.append(brainPanel());
+  const chat = h('div', { class:'chat', 'aria-live':'polite' });
+  chat.append(h('div', { class:'bub bot' }, L().assistHello));
+  S.chat.forEach(m => {
+    const wait = !m.text && !m.acts;
+    const b = h('div', { class:'bub ' + (m.role === 'user' ? 'me' : 'bot') + (wait ? ' wait' : '') }, wait ? L().thinking : (m.text || ''));
+    if (m.acts && m.acts.length) b.append(h('div', { class:'acts' }, m.acts.map(a => h('span', null, a))));
+    chat.append(b);
+  });
+  sc.append(chat);
+  if (!S.chat.length) sc.append(h('div', { class:'chips', style:'justify-content:flex-start' }, L().assistChips.concat(L().assistChips2).map(c => h('button', { onclick: () => askAssistant(c) }, c))));
+  else if (!chatBusy) sc.append(h('div', { class:'chips', style:'justify-content:flex-start' }, h('button', { onclick: () => { S.chat = []; save(); render(); } }, L().clearChat)));
+  setTimeout(() => { sc.scrollTop = sc.scrollHeight; }, 0);
+}
+function renderChrome(){
+  const l = L();
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  $('brandName').textContent = l.brand; $('brandSub').textContent = l.sub; $('devName').textContent = l.brand;
+  $('device').setAttribute('aria-label', l.device); $('slipAside').setAttribute('aria-label', l.slipLabel);
+  $('headSt').textContent = l.online; $('lcdCh').textContent = l.channel;
+  $('dlBtn').textContent = l.download; $('copyBtn').textContent = l.copy; $('footNote').textContent = CLOUD ? (me ? l.cloudFoot : '') : l.footNote;
+  if (CLOUD && me){ $('userBtn').textContent = me.display_name + ' · ' + l.signOut; setSync(syncState); }
+  $('langEn').setAttribute('aria-pressed', String(LANG === 'en')); $('langAr').setAttribute('aria-pressed', String(LANG === 'ar'));
+  setAiPill(); setMicPill(); tick();
+}
+function render(){
+  const names = { radio:L().tabRadio, tasks:L().tabTasks, report:L().tabReport, assist:L().tabAssist, archive:L().tabArchive };
+  document.querySelectorAll('.tabs button').forEach(b => {
+    b.setAttribute('aria-selected', String(b.dataset.tab === S.tab));
+    b.replaceChildren(names[b.dataset.tab]);
+    if (b.dataset.tab === 'report' && S.report) b.append(h('span', { class:'count' }, '✓'));
+    if (b.dataset.tab === 'tasks'){ const n = S.todo.filter(x => !x.done).length; if (n) b.append(h('span', { class:'count' }, n)); }
+  });
+  $('lcdUnit').textContent = S.shift ? S.shift.unit + ' · ' + S.shift.name : L().noShift;
+  const sc = $('screen'); sc.replaceChildren(); sc.setAttribute('aria-labelledby', 'tab-' + S.tab);
+  ({ radio:renderRadio, tasks:renderTasks, report:renderReport, assist:renderAssist, archive:renderArchive }[S.tab] || renderRadio)(sc);
+  renderBottom();
+}
+function renderBottom(){
+  const b = $('bottom'); b.replaceChildren();
+  if (S.tab === 'assist'){
+    const inp = h('input', { id:'assistIn', placeholder:L().assistPh, 'aria-label':L().assistPh, dir:'auto' });
+    const go = () => { const v = inp.value; inp.value = ''; askAssistant(v).then(() => { const n = $('assistIn'); if (n) n.focus(); }); };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    b.append(h('div', { class:'assist-in' }, inp, h('button', { class:'btn btn-red', onclick:go, disabled: chatBusy || null }, L().askBtn)));
+    return;
+  }
+  if (S.tab !== 'radio' || !S.shift || S.report) return;
+  const ptt = h('button', { class:'ptt', 'aria-label':L().pttLabel, disabled: busy || null }, h('span', { 'aria-hidden':'true', style:'display:flex' }), L().ptt);
+  ptt.firstChild.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  ptt.addEventListener('pointerdown', e => { e.preventDefault(); try { ptt.setPointerCapture(e.pointerId); } catch(_){} startTalk(); });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => ptt.addEventListener(ev, stopTalk));
+  ptt.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat){ e.preventDefault(); startTalk(); } });
+  ptt.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); stopTalk(); } });
+  ptt.addEventListener('contextmenu', e => e.preventDefault());
+  const inp = h('input', { id:'typeIn', placeholder:L().typePh, 'aria-label':L().typeLbl, dir:'auto' });
+  const send = () => { if (inp.value.trim()){ chirp(true); addTx(inp.value); setTimeout(() => { const n = $('typeIn'); if (n) n.focus(); }, 0); } };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+  b.append(h('div', { class:'ptt-zone' }, ptt,
+    h('div', { class:'hint' }, micOK ? L().pttHintOn : L().pttHintOff),
+    h('div', { class:'type' }, inp, h('button', { onclick:send }, L().send)),
+    h('div', { class:'chips' }, L().demos.map(d => h('button', { onclick: () => { chirp(true); addTx(d); } }, d.split(/[،,]/)[0])))),
+    h('div', { class:'foot' }, h('button', { class:'btn btn-ghost', onclick:endShift, disabled: busy || null }, L().endShift)));
+}
+
+/* ---------------- printed slip ---------------- */
+let currentSlip = null;
+function renderSlipEmpty(){ currentSlip = null; $('slipBox').replaceChildren(h('div', { class:'slip-empty' }, L().slipEmpty)); $('slipActions').hidden = true; }
+function slipText(a){
+  const r = a.report, out = [];
+  out.push('Munawib · ' + L().reportTitle, a.shift.unit + ' · ' + a.shift.name + ' (' + a.shift.hours + ')', fmtDate(a.ended) + ' · ' + L().handedBy + a.shift.operator, '');
+  out.push(L().overview + r.overview, '');
+  if (r.attention.length){ out.push(L().attention + ':'); r.attention.forEach(x => out.push('- [' + sevLabel(x.severity) + '] ' + x.text)); out.push(''); }
+  if (r.pending.length){ out.push(L().pending + ':'); r.pending.forEach(p => out.push('- ' + p.action + ' (' + p.owner + ', ' + p.due + ')')); out.push(''); }
+  if (r.done.length){ out.push(L().doneSec + ':'); r.done.forEach(d => out.push('- ' + d)); out.push(''); }
+  if (r.receivedBy) out.push(L().receivedSlip + r.receivedBy + ' · ' + fmtTime(r.receivedAt));
+  out.push(L().unitStatus + ': ' + r.unitStatus, '', L().sigOut + ': ________    ' + L().sigIn + ': ________');
+  return out.join('\n');
+}
+function showSlip(a, feed){
+  currentSlip = a; const r = a.report;
+  const list = (items, fn) => h('ul', null, items.map(fn));
+  const slip = h('article', { class:'slip' + (feed ? ' feed' : '') },
+    h('h3', null, L().reportTitle),
+    h('div', { class:'sub' }, a.shift.unit + ' · ' + a.shift.name + ' · ' + a.shift.hours, h('br'), fmtDate(a.ended) + ' · ' + L().handedBy + a.shift.operator),
+    h('hr'), h('h4', null, L().overview.replace(/[:：]\s*$/,'')), h('div', null, r.overview),
+    r.attention.length ? [h('hr'), h('h4', null, L().attention), list(r.attention, x => h('li', null, h('span', { class:'tag t-' + x.severity }, sevLabel(x.severity)), x.text))] : null,
+    r.pending.length ? [h('hr'), h('h4', null, L().pending), list(r.pending, p => h('li', null, p.action + ' · ' + p.owner + ' · ' + p.due))] : null,
+    r.done.length ? [h('hr'), h('h4', null, L().doneSec), list(r.done, d => h('li', null, d))] : null,
+    h('hr'), h('h4', null, L().unitStatus), h('div', null, r.unitStatus),
+    r.receivedBy ? [h('hr'), h('div', null, h('b', null, L().receivedSlip), r.receivedBy + ' · ' + fmtTime(r.receivedAt))] : null,
+    h('div', { class:'sign' }, h('div', null, L().sigOut + ': ' + a.shift.operator), h('div', null, L().sigIn + (r.receivedBy ? ': ' + r.receivedBy : ''))));
+  $('slipBox').replaceChildren(slip); $('slipActions').hidden = false;
+  if (feed && window.matchMedia('(max-width:860px)').matches) slip.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+$('copyBtn').onclick = async () => {
+  if (!currentSlip) return;
+  try { await navigator.clipboard.writeText(slipText(currentSlip)); toast(L().copied); }
+  catch(e){ const r = document.createRange(); r.selectNodeContents($('slipBox')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast(L().copyManual); }
+};
+$('dlBtn').onclick = async () => {
+  if (!currentSlip) return;
+  let dl = null;
+  try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch(e){}
+  const a = currentSlip, name = 'munawib-handover-' + new Date(a.ended).toISOString().slice(0,10) + '.html';
+  const css = 'body{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",Tahoma,sans-serif;max-width:640px;margin:30px auto;padding:0 16px;line-height:1.7;color:#1b1b1b}h3{font-family:Cairo,sans-serif;text-align:center}.sub{text-align:center;color:#555}hr{border:0;border-top:1.5px dashed #bbb}.tag{font-size:11px;font-weight:700;border:1px solid;border-radius:4px;padding:0 4px;margin-inline-end:6px}.t-high{color:#B01810}.t-medium{color:#8A6400}.sign{display:flex;gap:20px;margin-top:40px}.sign div{flex:1;border-top:1px solid #888;text-align:center;padding-top:4px}';
+  const doc = '<!doctype html><html lang="' + LANG + '" dir="' + (LANG === 'ar' ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><title>Munawib handover</title><style>' + css + '</style></head><body>' + $('slipBox').innerHTML + '</body></html>';
+  if (dl){ try { await dl.save({ filename:name, data:doc }); return; } catch(e){ if (e && e.code === 'cancelled') return; } }
+  $('copyBtn').click();
+};
+
+/* ---------------- language, tabs, clock, boot ---------------- */
+function setLang(l){
+  if (l === LANG || recording || busy) return;
+  LANG = l; try { localStorage.setItem('munawib.lang', l); } catch(e){}
+  if (authOpen){ renderChrome(); renderAuth(); return; }
+  if (S.example && S.pristine){
+    const keepTab = S.tab, old = S.shift, arch = S.archive; S = seedFull(l); S.tab = keepTab;
+    if (CLOUD && old){ S.shift.id = old.id; S.shift.unitCode = old.unitCode; S.shift.unit = unitName(old.unitCode); S.shift.operator = old.operator; S.archive = arch; }
+    save();
+  }
+  renderChrome(); render(); idleLcd();
+  if (currentSlip) showSlip(currentSlip, false); else renderSlipEmpty();
+}
+$('langEn').onclick = () => setLang('en');
+$('langAr').onclick = () => setLang('ar');
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { S.tab = b.dataset.tab; save(); render(); $('screen').scrollTop = 0; }));
+function tick(){ $('lcdClock').textContent = fmtTime(Date.now()); }
+setInterval(tick, 15000);
+async function boot(){
+  if (CLOUD){
+    renderChrome();
+    try { await cloudInit(); }
+    catch(e){ console.error(e); document.body.classList.remove('signed-out'); toast(L().loadErr); $('screen').replaceChildren(h('div', { class:'empty' }, L().loadErr)); return; }
+  }
+  renderChrome(); render(); idleLcd();
+  const last = S.printed && S.archive.find(a => a.id === S.printed);
+  if (last) showSlip(last, false); else renderSlipEmpty();
+}
+boot();
+})();
+</script>
+</html>

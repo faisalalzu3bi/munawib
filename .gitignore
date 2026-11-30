@@ -1,0 +1,8 @@
+# secrets never go to GitHub
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+node_modules/
+*.mp4
