@@ -1249,7 +1249,7 @@ async function boot(){
   if (CLOUD){
     renderChrome();
     try { await cloudInit(); }
-    catch(e){ console.error(e); document.body.classList.remove('signed-out'); toast(L().loadErr); $('screen').replaceChildren(h('div', { class:'empty' }, L().loadErr)); return; }
+    catch(e){ console.error(e); document.body.classList.remove('signed-out'); toast(L().loadErr, 6000); const why = (e && (e.message || e.code)) || String(e); $('screen').replaceChildren(h('div', { class:'empty' }, L().loadErr, h('br'), h('small', { dir:'ltr' }, why), h('br'), h('button', { class:'btn', onclick:() => location.reload() }, '↻'))); return; }
   }
   renderChrome(); render(); idleLcd();
   const last = S.printed && S.archive.find(a => a.id === S.printed);

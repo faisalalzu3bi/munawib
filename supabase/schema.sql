@@ -168,7 +168,7 @@ create policy shifts_delete on public.shifts for delete to authenticated using (
 revoke insert, update on public.shifts from anon, authenticated;
 grant insert (id, unit_code, unit_label, name, hours, operator, started_at, open_tx, report, ended_at, printed_at, closed, is_example, lang, received_name, updated_at)
   on public.shifts to authenticated;
-grant update (id, unit_code, unit_label, name, hours, operator, open_tx, report, ended_at, printed_at, closed, is_example, lang, received_name, updated_at)
+grant update (id, unit_code, unit_label, name, hours, operator, started_at, open_tx, report, ended_at, printed_at, closed, is_example, lang, received_name, updated_at)
   on public.shifts to authenticated;
 
 -- tasks: readable wherever the shift is readable; writable only by the shift's owner
