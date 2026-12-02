@@ -6,3 +6,4 @@ supabase/.temp/
 supabase/.branches/
 node_modules/
 *.mp4
+!submission/**/*.mp4
